@@ -52,8 +52,9 @@ export const AUTHOR_LINE =
  * The band's last line on every page but the home page and the static
  * pages (docs/layout.md, Page head): the way back to the home page's
  * search, empty. With an address, GOV.UK's "Change" for it; without one
- * (`/ulice`, the gmina-wide `/woda` and `/prad`, the 404), the way to
- * find it. Rendered only by components/search-action.tsx.
+ * (`/ulice`, the gmina-wide `/woda` and `/prad`), the way to find it;
+ * none on the 404 (components/page-not-found.tsx). Rendered only by
+ * components/search-action.tsx.
  */
 export const SEARCH_ACTION = {
   path: "/",
