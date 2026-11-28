@@ -9,20 +9,16 @@ import { SkipTarget } from "@/components/skip-target";
 // Every page's head, one frame for the site (docs/layout.md, Page
 // head): a band in the brand's surface tint, the full width of the window,
 // straight under the header, holding what comes before the content: an
-// address page's breadcrumbs (t400), the caption, the h1 (on a
+// address page's breadcrumbs (t400), the h1 (on a
 // module's page with the module's icon on its tile), a lead paragraph and
 // the page's first action, the way back to the search (SearchAction). Then
 // the content on white, then the footer's band. site.scss .app-band.
 
-/** GOV.UK's caption and heading classes, by size. */
-const CLASSES = {
-  l: ["govuk-caption-l", "govuk-heading-l"],
-  xl: ["govuk-caption-xl", "govuk-heading-xl"],
-} as const;
+/** GOV.UK's heading classes, by size. */
+const CLASSES = { l: "govuk-heading-l", xl: "govuk-heading-xl" } as const;
 
 export function PageHead({
   title,
-  caption,
   icon,
   lead,
   size = "l",
@@ -30,7 +26,6 @@ export function PageHead({
   search,
 }: {
   title: ReactNode;
-  caption?: ReactNode;
   /** A module's icon beside the h1 (components/icon.tsx). */
   icon?: IconName;
   lead?: ReactNode;
@@ -50,20 +45,10 @@ export function PageHead({
   return (
     <div className="app-band">
       {crumbs}
-      {/* The skip link's target: the heading block's start, the street
-        line, else the h1 (components/skip-target.tsx). */}
-      {caption && (
-        <SkipTarget as="span" className={CLASSES[size][0]}>
-          {caption}
-        </SkipTarget>
-      )}
-      {caption ? (
-        <h1 className={CLASSES[size][1]}>{heading}</h1>
-      ) : (
-        <SkipTarget as="h1" className={CLASSES[size][1]}>
-          {heading}
-        </SkipTarget>
-      )}
+      {/* The skip link's target: the h1 (components/skip-target.tsx). */}
+      <SkipTarget as="h1" className={CLASSES[size]}>
+        {heading}
+      </SkipTarget>
       {lead && <p className="govuk-body-l">{lead}</p>}
       {search && <SearchAction kind={search} />}
     </div>

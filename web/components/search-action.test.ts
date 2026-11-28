@@ -83,7 +83,6 @@ const CHANGE: Record<string, () => ReactElement> = {
   "an address subpage": () =>
     AddressPage({
       place,
-      caption: place.name,
       heading: place.name,
       icon: "woda",
       children: null,

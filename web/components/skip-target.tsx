@@ -5,8 +5,8 @@ import { SKIP_TARGET_ID } from "@/lib/skip-target";
 
 /**
  * The skip link's target (docs/layout.md, Skip link): the start of a
- * page's heading block (PageHead's street line, else its h1; the home
- * page's h1), after the breadcrumbs, so „Przejdź do treści” passes them.
+ * page's heading block (PageHead's h1, the home page's h1), after the
+ * breadcrumbs, so „Przejdź do treści” passes them.
  * tabindex -1, as GOV.UK's target, so focus moves there (with JavaScript
  * off too). One id in the document: Next.js keeps a page left by a
  * client-side navigation in it, hidden (React's <Activity>, which runs

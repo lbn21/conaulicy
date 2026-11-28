@@ -106,12 +106,12 @@ test("no page or component renders a <main> or a main-content id of its own", ()
 });
 
 // The address pages' breadcrumbs: the head band's first line, in <main>
-// (t400): the band runs unbroken from the header. A subpage's (with a
-// caption) end at its address page.
+// (t400): the band runs unbroken from the header. A subpage's (with its
+// own heading) end at its address page.
 test("address pages: the breadcrumbs the band's first line", () => {
-  const band = (caption?: string) =>
+  const band = (heading?: string) =>
     renderToStaticMarkup(
-      AddressPage({ place: testPlace(), caption, children: null }),
+      AddressPage({ place: testPlace(), heading, children: null }),
     );
   const head =
     /^<div class="govuk-grid-row"><div class="govuk-grid-column-two-thirds"><div class="app-band">(<nav class="govuk-breadcrumbs[\s\S]*?<\/nav>)/;
@@ -120,27 +120,27 @@ test("address pages: the breadcrumbs the band's first line", () => {
       createElement(PlaceBreadcrumbs, { place: testPlace(), subpage }),
     );
   assert.equal(head.exec(band())?.[1], place(false));
-  assert.equal(head.exec(band("caption"))?.[1], place(true));
+  assert.equal(head.exec(band("heading"))?.[1], place(true));
   assert.doesNotMatch(band(), /<main/);
 });
 
 // The skip link's target (components/skip-target.tsx): once, focusable
-// by script, the heading block's start after the trail: the street line
-// on a subpage, the h1 on the address page.
+// by script, the h1 right after the trail, on the address page and a
+// subpage alike: no caption between them (t449).
 test("address pages: the skip link's target right after the breadcrumbs", () => {
-  const target = (caption?: string) => {
+  const target = (heading?: string) => {
     const html = renderToStaticMarkup(
-      AddressPage({ place: testPlace(), caption, children: null }),
+      AddressPage({ place: testPlace(), heading, children: null }),
     );
     assert.equal(
       html.match(new RegExp(`id="${SKIP_TARGET_ID}"`, "g"))?.length,
       1,
     );
     return new RegExp(
-      `</nav><(span|h1) id="${SKIP_TARGET_ID}" tabindex="-1" class="govuk-(caption|heading)-l">`,
+      `</nav><(\\w+) id="${SKIP_TARGET_ID}" tabindex="-1" class="govuk-heading-l">`,
     ).exec(html)?.[1];
   };
-  assert.equal(target("caption"), "span");
+  assert.equal(target("heading"), "h1");
   assert.equal(target(), "h1");
 });
 

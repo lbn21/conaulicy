@@ -94,22 +94,21 @@ export function indexedPlace(place: PlaceView): boolean {
 
 /**
  * The address pages' frame (the hub and every module's subpage,
- * components/module-page.tsx): the two-thirds column, the caption (a
- * subpage's: its h1 does not name the place; the address page's locality
- * is in its breadcrumbs), the h1 (the place's name by default), „Zmień
- * adres”, then `children`, in the layout's <main>. Its breadcrumbs are the
- * band's first line (PlaceBreadcrumbs; a subpage's, with a caption, end at
- * the address page).
+ * components/module-page.tsx): the two-thirds column, the breadcrumbs, the
+ * h1 (the place's name, or a subpage's own heading), „Zmień adres”, then
+ * `children`, in the layout's <main>. The breadcrumbs are the band's first
+ * line and name the place's locality and, on a subpage (one with its own
+ * heading), the place itself, so no caption repeats them (t449;
+ * PlaceBreadcrumbs).
  */
 export function AddressPage({
   place,
-  caption,
   heading,
   icon,
   children,
 }: {
   place: PlaceView;
-  caption?: string;
+  /** A module's subpage: its h1, the place's name by default. */
   heading?: string;
   /** A module's subpage: its icon beside the h1. */
   icon?: IconName;
@@ -119,9 +118,10 @@ export function AddressPage({
     <div className="govuk-grid-row">
       <div className="govuk-grid-column-two-thirds">
         <PageHead
-          crumbs={<PlaceBreadcrumbs place={place} subpage={!!caption} />}
+          crumbs={
+            <PlaceBreadcrumbs place={place} subpage={heading !== undefined} />
+          }
           title={heading ?? place.name}
-          caption={caption}
           icon={icon}
           search={{ change: place.name }}
         />

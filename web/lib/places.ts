@@ -10,8 +10,7 @@ export function gminaShortName(name: string): string {
 }
 
 /**
- * A place's one label, everywhere the site names it (search, the subpages'
- * caption, /ulice, the gmina-wide outages; titles through placeTitle): the
+ * A place's one label, everywhere the site names it (search, /ulice, the gmina-wide outages; titles through placeTitle): the
  * most specific part first, then what holds it, comma-separated: a street,
  * then its town or village, "ul. Rynek, Lubaczów"; a village part, then its
  * village,

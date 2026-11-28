@@ -83,8 +83,8 @@ export async function ModuleMain({
 
 /**
  * Every module's subpage, one frame (components/place-page.tsx
- * AddressPage): the place as the caption, the module's h1 for the
- * address (moduleHeading); then its body
+ * AddressPage): the module's h1 for the address (moduleHeading), its
+ * place in the breadcrumbs; then its body
  * (Module.Details, its source and freshness at the bottom), or, with no
  * data now, the address page's line that it could not be checked
  * (lib/hub.ts unchecked).
@@ -101,7 +101,6 @@ export function Subpage({
   return (
     <AddressPage
       place={place}
-      caption={place.label}
       heading={moduleHeading(module, { place })}
       icon={module.id}
     >

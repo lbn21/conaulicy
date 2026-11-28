@@ -4,7 +4,7 @@
 // after a client-side navigation from the address page), Enter on the
 // link moves focus to the skip target (components/skip-target.tsx): the
 // one #main-content in the document, visible, in the page head's band,
-// the street line or the h1, after the breadcrumbs' <nav> in DOM order.
+// the h1, after the breadcrumbs' <nav> in DOM order.
 // On the home page the target exists, the h1, and takes the focus.
 import { SKIP_TARGET_ID } from "../../lib/skip-target.ts";
 import { eachPage } from "./each-page.mjs";
@@ -32,7 +32,7 @@ async function skip(page) {
       targets: document.querySelectorAll(`#${id}`).length,
       id: focused?.id ?? null,
       shown: focused?.checkVisibility() === true,
-      heading: !!focused?.matches("h1, .govuk-caption-l"),
+      heading: focused?.tagName === "H1",
       inBand: !!focused?.closest("main .app-band"),
       afterCrumbs: crumbs
         ? !!(
