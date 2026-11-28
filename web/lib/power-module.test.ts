@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { capitalised, noneOf, WHERE } from "./hub.ts";
 import { MODULES } from "./modules.ts";
 import { ours, type PgeFeed, parseOutages } from "./pge-feed.ts";
 import { derivedOurs, FAILURE_ID, NO_RANGES_ID } from "./pge-fixture.ts";
@@ -223,7 +224,7 @@ test("PGE's checks failing: the outages still shown, the notice with PGE's page;
   assert.equal(power(null, HUTA, NOW), null);
   // Nothing here, fresh: the plain empty line.
   assert.deepEqual(powerPage(at(ZUKI)).empty, [
-    "PGE nie podaje teraz żadnych przerw w dostawie prądu pod tym adresem.",
+    `${capitalised(noneOf("prad", WHERE.address))}.`,
   ]);
 });
 

@@ -12,6 +12,7 @@ import {
   gminaWater,
   gminaWaterPage,
 } from "../lib/gmina-outages.ts";
+import { capitalised, noneAnnounced, noneOf, WHERE } from "../lib/hub.ts";
 import { MODULES, moduleHeading, moduleTitle } from "../lib/modules.ts";
 import type { OutagePage } from "../lib/outage-view.ts";
 import { ours, parseOutages } from "../lib/pge-feed.ts";
@@ -273,5 +274,21 @@ test("the gmina-wide page and an address's subpage: a different h1 and title", (
       assert.notEqual(own, area, name);
       assert.notEqual(moduleTitle(module, { place }), areaTitle, name);
     }
+  }
+});
+
+test("/woda and /prad with nothing: the shared none for the area (lib/hub.ts)", () => {
+  // Water: none announced; power: none at all (PGE lists failures too).
+  for (const [name, slug, none] of [
+    ["/woda, none", "woda", capitalised(noneAnnounced("woda", "area"))],
+    ["/prad, none", "prad", capitalised(noneOf("prad", WHERE.area))],
+  ] as const) {
+    const [, page] = PAGES[name]();
+    const html = render(slug, page);
+    assert.match(
+      html,
+      new RegExp(`<p class="app-empty govuk-body">${none}\\.`),
+      name,
+    );
   }
 });

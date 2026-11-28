@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { Disruption } from "./disruptions.ts";
 import { DISTRICTS } from "./districts-seed.ts";
-
+import { capitalised, noneAnnounced } from "./hub.ts";
 import {
   CUT_99,
   CUT_100,
@@ -67,6 +67,9 @@ import {
   reading39885Edited,
 } from "./zuk-fixture.ts";
 import { ZUK_PLACES } from "./zuk-places.generated.ts";
+
+/** Water with no cut announced here (lib/hub.ts). */
+const WATER_NONE = capitalised(noneAnnounced("woda", "address"));
 
 /** The block's first water item's second sentence: where. */
 const whereOf = (data: Water) => waterUpcoming(data)[0]?.second;
@@ -430,16 +433,16 @@ test("section: never the cuts again, the post as its source", () => {
   ]);
 });
 
-test("no cut here: „Brak zapowiedzianych przerw.”, the gmina's news", () => {
+test("no cut here: the shared none, the gmina's news", () => {
   const data = waterAt(SMOLINCE, []);
-  assert.deepEqual(waterStatus(data), [[["Brak zapowiedzianych przerw."]]]);
-  assert.equal(waterNone(data), "brak zapowiedzianych przerw");
+  assert.deepEqual(waterStatus(data), [[[`${WATER_NONE}.`]]]);
+  assert.equal(waterNone(data), `${noneAnnounced("woda", "address")}`);
   assert.deepEqual(waterSources(data), [[GMINA]]);
 });
 
 test("/woda empty: a warm sentence and the gmina's news; none with a cut", () => {
   assert.deepEqual(waterEmpty(waterAt(SMOLINCE, [])), [
-    "Brak zapowiedzianych przerw. Gmina ogłasza je w ",
+    `${WATER_NONE}. Gmina ogłasza je w `,
     GMINA,
     ".",
   ]);
@@ -525,11 +528,11 @@ test("town, fresh, no cut: the villages' none, both sources' posts", () => {
   for (const address of [ASNYKA, MAZURY]) {
     const data = townAt(address, []);
     assert.deepEqual(data.outages, []);
-    assert.deepEqual(waterStatus(data), [[["Brak zapowiedzianych przerw."]]]);
+    assert.deepEqual(waterStatus(data), [[[`${WATER_NONE}.`]]]);
     assert.equal(staleNote(data), null);
-    assert.equal(waterNone(data), "brak zapowiedzianych przerw");
+    assert.equal(waterNone(data), `${noneAnnounced("woda", "address")}`);
     assert.deepEqual(waterEmpty(data), [
-      "Brak zapowiedzianych przerw. Gmina ogłasza je w ",
+      `${WATER_NONE}. Gmina ogłasza je w `,
       GMINA,
       ", a MZGKiM – w ",
       { href: MZGKIM_NEWS, text: "komunikatach MZGKiM" },
@@ -763,7 +766,7 @@ test("town, MZGKiM unavailable: said, with its posts; the gmina's none kept", ()
     "nie udało się nam sprawdzić komunikatów MZGKiM",
   );
   assert.deepEqual(waterEmpty(quiet), [
-    "Brak zapowiedzianych przerw. Gmina ogłasza je w ",
+    `${WATER_NONE}. Gmina ogłasza je w `,
     GMINA,
     ". Nie udało się nam sprawdzić komunikatów MZGKiM. Zajrzyj do ",
     MZGKIM_OF,
@@ -891,11 +894,7 @@ test("notices: never for ai-deferred, not-water or water-quality posts", () => {
     const data = waterAt(ZALUZE, [hidden]);
     assert.deepEqual(data.notices, [], reason);
     assert.deepEqual(data.outages, [], reason);
-    assert.deepEqual(
-      waterStatus(data),
-      [[["Brak zapowiedzianych przerw."]]],
-      reason,
-    );
+    assert.deepEqual(waterStatus(data), [[[`${WATER_NONE}.`]]], reason);
   }
 });
 
@@ -907,7 +906,7 @@ test("past cuts: gone at their end in Warsaw, not in UTC", () => {
   const after = at("2026-10-27T15:00:00Z");
   assert.deepEqual(after.outages, []);
   assert.deepEqual(waterUpcoming(after), []);
-  assert.deepEqual(waterStatus(after), [[["Brak zapowiedzianych przerw."]]]);
+  assert.deepEqual(waterStatus(after), [[[`${WATER_NONE}.`]]]);
 });
 
 test("dev mock: good, failing or no file; anything else is no mock", () => {

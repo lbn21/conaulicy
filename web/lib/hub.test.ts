@@ -1,8 +1,20 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { MODULE_IDS } from "./address-routes.ts";
 import { CADENCES } from "./cadence.ts";
-import { shortDayTime } from "./dates.ts";
-import { cadenceLine, freshnessLine, sourceLine } from "./hub.ts";
+import { capitalised, shortDayTime } from "./dates.ts";
+import {
+  cadenceLine,
+  type EmptyWhere,
+  freshnessLine,
+  ITEMS,
+  noneAnnounced,
+  noneOf,
+  nothingHappens,
+  sourceLine,
+  WHERE,
+} from "./hub.ts";
+import { counted, countValue } from "./now-panel.ts";
 
 test("change time: DD.MM, HH:MM in Warsaw, over midnight and DST", () => {
   // 22:30 UTC on 31 August is already 1 September in Warsaw.
@@ -93,4 +105,27 @@ test("cadence line: how often the shown sources are checked", () => {
     `Sprawdzamy co ${live.every}.`,
   );
   assert.equal(cadenceLine([]), null);
+});
+
+test("empty states (t445): one pattern per meaning, every module's", () => {
+  for (const id of MODULE_IDS) {
+    // „brak” takes the form Intl selects for 0: counted(0) is that word.
+    assert.equal(noneOf(id), `brak ${counted(0, ITEMS[id]).slice(2)}`, id);
+    assert.equal(noneOf(id, "W"), `${noneOf(id)} W`, id);
+    for (const where of Object.keys(WHERE) as EmptyWhere[])
+      assert.ok(noneAnnounced(id, where).endsWith(` ${WHERE[where]}`), id);
+  }
+  // The timeline's three spans: one sentence, three endings.
+  const spans = (["day", "days", "address"] as const).map(nothingHappens);
+  assert.equal(new Set(spans).size, 3);
+  const stem = spans[0].split(" ").slice(0, 4).join(" ");
+  for (const s of spans) assert.ok(s.startsWith(stem) && s.endsWith("."));
+  assert.ok(spans[2].includes(WHERE.address));
+});
+
+test("a count tile's value (t445): Intl's form, else its module's none", () => {
+  for (const id of MODULE_IDS) {
+    assert.equal(countValue(id, 0), capitalised(noneOf(id)), id);
+    assert.equal(countValue(id, 2), counted(2, ITEMS[id]), id);
+  }
 });
