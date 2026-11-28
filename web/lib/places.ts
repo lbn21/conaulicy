@@ -10,37 +10,15 @@ export function gminaShortName(name: string): string {
 }
 
 /**
- * A village as a place. Village parts name their village, because some names
- * repeat in the gmina: "Dąbrowa (Basznia Górna, gm. Lubaczów)".
+ * A place's one label, everywhere the site names it (search, titles, the
+ * subpages' caption, /ulice, the gmina-wide outages): the most specific
+ * part first, then what holds it, comma-separated: a street, then its town
+ * or village, "ul. Rynek, Lubaczów"; a village part, then its village,
+ * "Smolińce, Lisie Jamy"; a village or the town alone, "Antoniki". The
+ * gmina is never named: the whole site is one.
  */
-export function villageLabel(village: {
-  name: string;
-  parent: string | null;
-  gmina: string;
-}): string {
-  const gmina = `gm. ${gminaShortName(village.gmina)}`;
-  return village.parent
-    ? `${village.name} (${village.parent}, ${gmina})`
-    : `${village.name} (${gmina})`;
-}
-
-/**
- * A place in page titles, its locality always named, so that the same street
- * name in two places reads differently in search results: "ul. Leśna,
- * Lubaczów", "Antoniki, gm. Lubaczów", "Dąbrowa, Basznia Górna, gm. Lubaczów".
- */
-export function titleLabel(label: string): string {
-  return label.replace(/ \((.*)\)$/, ", $1");
-}
-
-/** What localities.search holds: the town itself, or the village label. */
-export function localitySearchLabel(locality: {
-  name: string;
-  kind: Locality["kind"];
-  parent: string | null;
-  gmina: string;
-}): string {
-  return locality.kind === "miasto" ? locality.name : villageLabel(locality);
+export function placeLabel(name: string, within: string | null): string {
+  return [name, within].filter(Boolean).join(", ");
 }
 
 // Who publishes each gmina's schedule, in the genitive for "harmonogram …":
@@ -103,14 +81,6 @@ export function streetName(prefix: string, name: string): string {
   return word && name.toLowerCase().startsWith(`${word} `)
     ? name
     : `${prefix} ${name}`;
-}
-
-export function streetLabel(street: {
-  prefix: string;
-  name: string;
-  locality: string;
-}): string {
-  return `${streetName(street.prefix, street.name)}, ${street.locality}`;
 }
 
 /** A place's page. */
@@ -204,8 +174,8 @@ function letterOf(name: string): string {
 /**
  * The search index's places for /ulice, in Polish order (Ł after L, Ż at the
  * end): town streets by their own name, not the prefix; villages by name,
- * village streets under their village. Labels drop the town or village name
- * where the heading or the village already says it.
+ * village streets under their village. Each entry is the place's label
+ * (placeLabel), as search and its pages name it.
  */
 export function placeList(
   streets: Array<{
@@ -220,7 +190,6 @@ export function placeList(
     id: string;
     name: string;
     parent: string | null;
-    gmina: string;
   }>,
 ): PlaceList {
   const byName = <T extends { name: string; label: string }>(a: T, b: T) =>
@@ -228,7 +197,7 @@ export function placeList(
   const listed = (s: (typeof streets)[number]) => ({
     id: s.id,
     name: s.name,
-    label: streetName(s.prefix, s.name),
+    label: placeLabel(streetName(s.prefix, s.name), s.locality),
   });
 
   const town: PlaceList["town"] = [];
@@ -250,7 +219,7 @@ export function placeList(
     .map((v) => ({
       id: v.id,
       name: v.name,
-      label: villageLabel(v),
+      label: placeLabel(v.name, v.parent),
       streets: (villageStreets.get(v.id) ?? []).map(listed),
     }))
     .sort(byName);

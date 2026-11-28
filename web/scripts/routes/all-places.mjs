@@ -5,7 +5,8 @@
 // fixture's street in no zone) is a link like any other, no „(brak
 // danych)”; every id is
 // unique, and the town's heading and every village's line have their SIMC
-// ids; a village with streets is one link with its streets nested under it,
+// ids; every entry is the place's label, as search names it; a village with
+// streets is one link with its streets nested under it,
 // and the town is no place; and the route
 // loads no JS beyond what /dostepnosc, a page without client code, loads,
 // but at most one small chunk (its links are next/link, shared).
@@ -51,6 +52,13 @@ export async function check({ origin }, failures) {
     const count = counts.get(id) ?? 0;
     if (count !== 1) failures.push(`/ulice: ${id} (${label}) ${count}×`);
   }
+  // Every entry is the place's one label, as search names it (lib/places.ts
+  // placeLabel).
+  const labelOf = new Map(places.map(([id, label]) => [id, label]));
+  for (const { id, label } of links) {
+    if (labelOf.has(id) && labelOf.get(id) !== label)
+      failures.push(`/ulice: ${id} „${label}”, search „${labelOf.get(id)}”`);
+  }
   const known = new Set(places.map(([id]) => id));
   // The town is no place: its streets are.
   if (known.has("0972447")) failures.push("index: Lubaczów is a place");
@@ -77,15 +85,15 @@ export async function check({ origin }, failures) {
   for (const [id, line] of [
     [
       "m-0606234",
-      `<a class="govuk-link" href="/adres/0606234">Lisie Jamy (gm. Lubaczów)${nested}0606234-`,
+      `<a class="govuk-link" href="/adres/0606234">${labelOf.get("0606234")}${nested}0606234-`,
     ],
     [
       "m-0606286",
-      `<a class="govuk-link" href="/adres/0606286">Młodów (gm. Lubaczów)${nested}0606286-`,
+      `<a class="govuk-link" href="/adres/0606286">${labelOf.get("0606286")}${nested}0606286-`,
     ],
     [
       "m-0606180",
-      `<a class="govuk-link" href="/adres/0606180">Krowica Sama (gm. Lubaczów)${nested}0606180-`,
+      `<a class="govuk-link" href="/adres/0606180">${labelOf.get("0606180")}${nested}0606180-`,
     ],
     ["m-0606010", '<a class="govuk-link" href="/adres/0606010">'],
     ["m-0606027", '<a class="govuk-link" href="/adres/0606027">'],

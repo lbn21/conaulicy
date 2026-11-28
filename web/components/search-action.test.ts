@@ -61,7 +61,7 @@ const FIND: Record<string, () => ReactElement> = {
             localityKind: "miasto",
           },
         ],
-        [{ id: "0606010", name: "Dąbrowa", parent: null, gmina: "Lubaczów" }],
+        [{ id: "0606010", name: "Dąbrowa", parent: null }],
       ),
     }),
   "/woda": () =>

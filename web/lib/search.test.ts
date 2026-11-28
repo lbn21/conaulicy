@@ -66,14 +66,14 @@ const battery: Array<[string, string]> = [
   ["sw anny", "ul. Św. Anny, Lubaczów"],
   ["swietej anny", "ul. Św. Anny, Lubaczów"],
   ["gen hallera", "ul. gen. Hallera, Lubaczów"],
-  ["Lubasy", "Lubasy (Basznia Dolna, gm. Lubaczów)"],
-  ["Lubasy (Basznia Dolna, gm. Lubaczów)", "Lubasy (Basznia Dolna"],
-  ["Basznia Górna", "Basznia Górna (gm. Lubaczów)"],
+  ["Lubasy", "Lubasy, Basznia Dolna"],
+  ["Lubasy, Basznia Dolna", "Lubasy, Basznia Dolna"],
+  ["Basznia Górna", "Basznia Górna"],
   ["Baszni", "Basznia"],
   ["Krowica Sama", "Krowica Sama"],
-  ["dabrowa", "Dąbrowa (gm. Lubaczów)"],
-  ["Wolka", "Wólka Krowicka (gm. Lubaczów)"],
-  ["Opaka", "Opaka (gm. Lubaczów)"],
+  ["dabrowa", "Dąbrowa"],
+  ["Wolka", "Wólka Krowicka"],
+  ["Opaka", "Opaka"],
   ["Dolna", "Dolna"],
   ["lesna lisie jamy", "ul. Leśna, Lisie Jamy"],
   ["Huta", "Huta Kryształowa"],
@@ -97,12 +97,12 @@ const heldOut: Array<[string, string]> = [
   ["37-600 Lubaczów, ul. Kolejowa 3", "ul. Kolejowa, Lubaczów"],
   ["kolejowa basznia", "ul. Kolejowa, Basznia Dolna"],
   ["Kolejowa", "ul. Kolejowa, Lubaczów"],
-  ["Szczutkow", "Szczutków (gm. Lubaczów)"],
-  ["Zaluze", "Załuże (gm. Lubaczów)"],
-  ["Budomiez", "Budomierz (gm. Lubaczów)"],
-  ["Krowica Holodowska", "Krowica Hołodowska (gm. Lubaczów)"],
-  ["Huta Krysztalowa", "Huta Kryształowa (gm. Lubaczów)"],
-  ["mokrzyc", "Mokrzyca (gm. Lubaczów)"],
+  ["Szczutkow", "Szczutków"],
+  ["Zaluze", "Załuże"],
+  ["Budomiez", "Budomierz"],
+  ["Krowica Holodowska", "Krowica Hołodowska"],
+  ["Huta Krysztalowa", "Huta Kryształowa"],
+  ["mokrzyc", "Mokrzyca"],
   ["szymanskiego", "ul. Dr Henryka M. Szymańskiego, Lubaczów"],
   ["Hubala", "ul. Mjr. Hubala, Lubaczów"],
   ["monte casino", "ul. Monte Cassino, Lubaczów"],
@@ -237,10 +237,10 @@ test("every suggestion's text opens its own place", () => {
 });
 
 test("the text as search compares it: case, Polish letters, spaces", () => {
-  assert.deepEqual(
-    exactPlace(PLACES, "  BASZNIA  (basznia dolna gm lubaczow"),
-    { id: "p005", label: "Basznia (Basznia Dolna, gm. Lubaczów)" },
-  );
+  assert.deepEqual(exactPlace(PLACES, "  BASZNIA,  basznia dolna"), {
+    id: "p005",
+    label: "Basznia, Basznia Dolna",
+  });
   assert.deepEqual(exactPlace(PLACES, "ul. Adama Asnyka, Lubaczów 12"), {
     id: "p062",
     label: "ul. Adama Asnyka, Lubaczów",
@@ -258,10 +258,10 @@ test("anything else is left to the search proper", () => {
     assert.equal(exactPlace(PLACES, q), null, q);
   }
   const twice: SearchIndex = [
-    ["a", "Wola (gm. Lubaczów)", "wies"],
-    ["b", "Wola (gm. Lubaczów)", "wies"],
+    ["a", "Wola", "wies"],
+    ["b", "Wola", "wies"],
   ];
-  assert.equal(exactPlace(twice, "Wola (gm. Lubaczów)"), null);
+  assert.equal(exactPlace(twice, "Wola"), null);
 });
 
 test("a bare name means a street: anything else yields on a tie", () => {
@@ -288,11 +288,11 @@ test("a bare name means a street: anything else yields on a tie", () => {
 
 test("a village before an osiedle in it: size by town or village", () => {
   // Krowica Sama has a street, and is a place of its own all the same.
-  assert.equal(labels("Sama")[0], "Krowica Sama (gm. Lubaczów)");
+  assert.equal(labels("Sama")[0], "Krowica Sama");
   const village: SearchIndex = [
-    ["v", "Krowica Sama (gm. Lubaczów)", "wies"],
+    ["v", "Krowica Sama", "wies"],
     ["o", "Osiedle Wolności, Krowica Sama", "os."],
-    ["p", "Blusy (Krowica Sama, gm. Lubaczów)", "czesc_wsi"],
+    ["p", "Blusy, Krowica Sama", "czesc_wsi"],
   ];
   assert.deepEqual(
     matcher(village)("Sama").hits.map((hit) => hit.id),

@@ -29,7 +29,7 @@ import { missingSource } from "./event-source.ts";
 import { polishHolidays } from "./holidays.ts";
 import { normalize } from "./normalize.ts";
 import { DAY_MARKS, MONTH_DAYS } from "./pdf-grid.ts";
-import { localitySearchLabel, streetLabel, terytName } from "./places.ts";
+import { placeLabel, streetName, terytName } from "./places.ts";
 import { FRACTIONS, TOKEN, tones } from "./waste-bin.ts";
 
 // A placeholder, never a public page: the fixture only lives in CI.
@@ -401,15 +401,13 @@ export function fixtureRows(today: string) {
   const localityRows = LOCALITIES.map((l) => ({
     ...l,
     teryt: l.id,
-    // Villages are places: "Dąbrowa (gm. Lubaczów)".
+    // Villages are places: "Dąbrowa", "Dąbrowa, Basznia Górna".
     search: normalize(
-      localitySearchLabel({
-        ...l,
-        parent:
-          LOCALITIES.find((p) => "parentId" in l && p.id === l.parentId)
-            ?.name ?? null,
-        gmina: GMINY.find((g) => g.id === l.gminaId)?.name ?? "",
-      }),
+      placeLabel(
+        l.name,
+        LOCALITIES.find((p) => "parentId" in l && p.id === l.parentId)?.name ??
+          null,
+      ),
     ),
   }));
   const streetRows = STREETS.map(([localityId, sym, nazwa1, nazwa2]) => {
@@ -424,7 +422,7 @@ export function fixtureRows(today: string) {
       nazwa1,
       nazwa2,
       search: normalize(
-        streetLabel({ prefix: "ul.", name, locality: locality?.name ?? "" }),
+        placeLabel(streetName("ul.", name), locality?.name ?? ""),
       ),
     };
   });

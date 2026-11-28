@@ -15,11 +15,10 @@ import {
   gminaShortName,
   hasZone,
   pickZone,
+  placeLabel,
   placeList,
-  streetLabel,
   streetName,
   UNLISTED_PREFIXES,
-  villageLabel,
 } from "./places.ts";
 import { byLabel, type SearchHit, type SearchIndex } from "./search.ts";
 import { FRACTIONS } from "./waste-bin.ts";
@@ -137,11 +136,12 @@ const isListed = (street: { prefix: string }) =>
   !UNLISTED_PREFIXES.includes(street.prefix);
 
 export function streetPlace(row: StreetRow): Place {
+  const name = streetName(row.prefix, row.name);
   return {
     id: row.id,
     kind: "ulica",
-    name: streetName(row.prefix, row.name),
-    label: streetLabel(row),
+    name,
+    label: placeLabel(name, row.locality),
     type: row.prefix,
     area: row.locality,
     group: row.localityId,
@@ -159,7 +159,7 @@ export function villagePlace(row: VillageRow): Place {
     id: row.id,
     kind: "wies",
     name: row.name,
-    label: villageLabel(row),
+    label: placeLabel(row.name, row.parent),
     type: row.kind,
     area: row.parent ? `${row.parent}, gmina ${gmina}` : `gmina ${gmina}`,
     group: row.parentLine ? row.parentId : null,

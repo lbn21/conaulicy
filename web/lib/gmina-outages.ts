@@ -24,7 +24,7 @@ import { LIST } from "./locale.ts";
 import type { SubpageId } from "./module-ids.ts";
 import { hoursRow, type OutagePage } from "./outage-view.ts";
 import type { PlaceRef } from "./place-match.ts";
-import { placePath, streetName } from "./places.ts";
+import { placeLabel, placePath, streetName } from "./places.ts";
 import {
   kindRow,
   liveRanges,
@@ -64,16 +64,16 @@ const STREETS = new Map(ZUK_PLACES.streets.map((s, i) => [s.id, i]));
 const LOCALITY = new Map(ZUK_PLACES.localities.map((l) => [l.id, l]));
 const STREET = new Map(ZUK_PLACES.streets.map((s) => [s.id, s]));
 
-/** A locality by TERYT: a part with its village, „Holiki (Dąbrowa)”. */
+/** A locality by TERYT: a part with its village, „Holiki, Dąbrowa”. */
 function localityName(id: string): string {
   const locality = LOCALITY.get(id);
   if (!locality) return id;
-  const parent = locality.parentId && LOCALITY.get(locality.parentId);
-  return parent ? `${locality.name} (${parent.name})` : locality.name;
+  const parent = locality.parentId ? LOCALITY.get(locality.parentId) : null;
+  return placeLabel(locality.name, parent?.name ?? null);
 }
 
 /** A street by TERYT: „ul. Rynek”; unknown, its id. */
-function streetLabel(id: string): string {
+function streetOf(id: string): string {
   const street = STREET.get(id);
   return street ? streetName(street.cecha, street.name) : id;
 }
@@ -84,7 +84,7 @@ const placeId = (place: PlaceRef) => place.streetId ?? place.localityId;
 /** A place by TERYT, its locality after a street: „ul. Rynek, Lubaczów”. */
 const fullName = (place: PlaceRef) =>
   place.streetId
-    ? `${streetLabel(place.streetId)}, ${localityName(place.localityId)}`
+    ? placeLabel(streetOf(place.streetId), localityName(place.localityId))
     : localityName(place.localityId);
 
 /** TERYT order: by locality, the locality itself before its streets. */
@@ -132,7 +132,7 @@ function where<P extends PlaceRef>(
           ? [
               ": ",
               ...joined(
-                streets.map((p) => named(p, streetLabel(p.streetId ?? ""))),
+                streets.map((p) => named(p, streetOf(p.streetId ?? ""))),
               ),
             ]
           : [];

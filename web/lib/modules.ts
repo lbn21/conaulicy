@@ -22,7 +22,6 @@ import { WEATHER_SUBJECT } from "@/lib/imgw-shown";
 import type { LiveReads } from "@/lib/live-reads";
 import { outageDescription } from "@/lib/outage-view";
 import { SOURCE_TAGS, type SourceTag } from "@/lib/page-cache";
-import { titleLabel } from "@/lib/places";
 import { loadPower } from "@/lib/power-load";
 import {
   PGE_GENITIVE,
@@ -269,7 +268,8 @@ export function moduleHeading(
 
 /**
  * The page's title, before „ – conaulicy.pl” (lib/share.ts): its h1; an
- * address's with its locality too, as the address page's (titleLabel):
+ * address's with its locality too, as the address page's (its label,
+ * lib/places.ts placeLabel):
  * „Przerwy w dostawie wody – ul. Leśna, Lubaczów” (docs/layout.md).
  */
 export function moduleTitle(
@@ -278,7 +278,7 @@ export function moduleTitle(
 ): string {
   return scope === "area"
     ? moduleHeading(module, scope)
-    : `${module.topic} – ${titleLabel(scope.place.label)}`;
+    : `${module.topic} – ${scope.place.label}`;
 }
 
 /** A module with a subpage, by its slug; null for any other slug. */

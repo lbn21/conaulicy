@@ -101,7 +101,7 @@ test("a place's description offers dates only when the page has them", () => {
   assert.match(placeDescription({ ...place, zoneId: null, days: [] }), none);
   assert.match(placeDescription({ ...place, today: "2027-01-02" }), none);
   for (const label of [
-    "Dąbrowa (Basznia Górna, gm. Lubaczów)",
+    "Dąbrowa, Basznia Górna",
     "ul. Generała Władysława Andersa, Lubaczów",
     "ul. Kardynała Stefana Wyszyńskiego, Lubaczów",
   ]) {

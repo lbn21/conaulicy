@@ -28,6 +28,7 @@ import pg from "pg";
 import { parseDataset } from "../lib/dataset-schema.ts";
 import { placeIdsOf, placeView, searchIndexOf } from "../lib/dataset-views.ts";
 import { todayInWarsaw } from "../lib/dates.ts";
+import { placeLabel } from "../lib/places.ts";
 import { eventId } from "./lib/import-data.ts";
 import { FIXTURE_IDS, fixture } from "./lib/import-fixture.ts";
 import { localDatabaseUrl } from "./lib/local-db.ts";
@@ -205,9 +206,9 @@ try {
   // lib/dataset-views.ts), by structure.
   const snapshot = published();
   const part = placeView(snapshot, FIXTURE_IDS.villagePart, today);
+  const partLabel = placeLabel("Dąbrowa", "Basznia Górna");
   check(
-    part?.label === "Dąbrowa (Basznia Górna, gm. Lubaczów)" &&
-      part.zoneId !== null,
+    part?.label === partLabel && part.zoneId !== null,
     "village part: no label with its village, or no zone from its village",
   );
   check(
@@ -216,8 +217,8 @@ try {
   );
   const labels = searchIndexOf(snapshot).places.map(([, label]) => label);
   check(
-    labels.includes("Dąbrowa (Basznia Górna, gm. Lubaczów)") &&
-      labels.includes("Dąbrowa (gm. Lubaczów)") &&
+    labels.includes(partLabel) &&
+      labels.includes(placeLabel("Dąbrowa", null)) &&
       !labels.some((label) => label.startsWith("rondo")),
     `search index: ${labels.length} places`,
   );

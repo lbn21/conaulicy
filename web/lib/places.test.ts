@@ -3,49 +3,27 @@ import { test } from "node:test";
 import {
   hasZone,
   localityAnchor,
-  localitySearchLabel,
   pickZone,
+  placeLabel,
   placeList,
   scheduleName,
-  streetLabel,
   streetName,
   terytName,
-  titleLabel,
-  villageLabel,
 } from "./places.ts";
 
-test("village parts name their village, villages their gmina", () => {
-  const gmina = "Lubaczów (gmina)";
-  assert.equal(
-    villageLabel({ name: "Dąbrowa", parent: null, gmina }),
-    "Dąbrowa (gm. Lubaczów)",
-  );
-  assert.equal(
-    villageLabel({ name: "Dąbrowa", parent: "Basznia Górna", gmina }),
-    "Dąbrowa (Basznia Górna, gm. Lubaczów)",
-  );
-  assert.equal(
-    localitySearchLabel({
-      name: "Lubaczów",
-      kind: "miasto",
-      parent: null,
-      gmina: "Lubaczów (miasto)",
-    }),
-    "Lubaczów",
-  );
-});
-
-test("a title names the place's locality, one name in two places apart", () => {
-  assert.equal(titleLabel("ul. Leśna, Lubaczów"), "ul. Leśna, Lubaczów");
-  assert.equal(
-    titleLabel("ul. Leśna, Basznia Dolna"),
-    "ul. Leśna, Basznia Dolna",
-  );
-  assert.equal(titleLabel("Antoniki (gm. Lubaczów)"), "Antoniki, gm. Lubaczów");
-  assert.equal(
-    titleLabel("Dąbrowa (Basznia Górna, gm. Lubaczów)"),
-    "Dąbrowa, Basznia Górna, gm. Lubaczów",
-  );
+test("one label per place: the most specific part first, then what holds it", () => {
+  // A town street, a village street, a village, a village part.
+  const street = placeLabel(streetName("ul.", "Rynek"), "Lubaczów");
+  const villageStreet = placeLabel(streetName("ul.", "Polna"), "Lisie Jamy");
+  const village = placeLabel("Lisie Jamy", null);
+  const part = placeLabel("Smolińce", village);
+  assert.equal(street, "ul. Rynek, Lubaczów");
+  assert.equal(villageStreet, "ul. Polna, Lisie Jamy");
+  assert.equal(village, "Lisie Jamy");
+  assert.equal(part, "Smolińce, Lisie Jamy");
+  // No parentheses and no gmina: the whole site is one.
+  for (const label of [street, villageStreet, village, part])
+    assert.doesNotMatch(label, /[()]|\bgm\./, label);
 });
 
 test("street names do not repeat their prefix", () => {
@@ -60,10 +38,6 @@ test("street names do not repeat their prefix", () => {
     "Rondo im. Zesłańców Sybiru",
   );
   assert.equal(streetName("os.", "Słoneczne"), "os. Słoneczne");
-  assert.equal(
-    streetLabel({ prefix: "ul.", name: "Polna", locality: "Lisie Jamy" }),
-    "ul. Polna, Lisie Jamy",
-  );
 });
 
 test("pickZone: street entry, then own locality, then the parent village", () => {
@@ -150,47 +124,45 @@ test("/ulice lists the town by letter in Polish order, villages with their stree
       },
     ],
     [
-      { id: "10", name: "Szczutków", parent: null, gmina: "Lubaczów (gmina)" },
-      { id: "11", name: "Dąbrowa", parent: null, gmina: "Lubaczów (gmina)" },
-      {
-        id: "0606234",
-        name: "Lisie Jamy",
-        parent: null,
-        gmina: "Lubaczów (gmina)",
-      },
+      { id: "10", name: "Szczutków", parent: null },
+      { id: "11", name: "Dąbrowa", parent: null },
+      { id: "0606234", name: "Lisie Jamy", parent: null },
+      { id: "12", name: "Smolińce", parent: "Lisie Jamy" },
     ],
   );
+  // Every entry is the place's one label, as search and its pages name it.
+  const inTown = (prefix: string, name: string) =>
+    placeLabel(streetName(prefix, name), "Lubaczów");
   assert.deepEqual(
-    list.town.map(({ letter, places }) => [
-      letter,
-      places.map((p) => p.label).join(", "),
-    ]),
+    list.town.map(({ letter, places }) => [letter, places.map((p) => p.label)]),
     [
-      ["0–9", "ul. 3 Maja"],
-      ["L", "ul. Leśna"],
-      ["Ł", "ul. Łąkowa"],
-      ["S", "ul. Szkolna"],
-      ["Ś", "ul. Śląska"],
-      ["Z", "al. Zielona"],
-      ["Ź", "ul. Źródlana"],
-      ["Ż", "ul. Żeromskiego"],
+      ["0–9", [inTown("ul.", "3 Maja")]],
+      ["L", [inTown("ul.", "Leśna")]],
+      ["Ł", [inTown("ul.", "Łąkowa")]],
+      ["S", [inTown("ul.", "Szkolna")]],
+      ["Ś", [inTown("ul.", "Śląska")]],
+      ["Z", [inTown("al.", "Zielona")]],
+      ["Ź", [inTown("ul.", "Źródlana")]],
+      ["Ż", [inTown("ul.", "Żeromskiego")]],
     ],
   );
   // The group headings' SIMC: the town's, and each village's.
   assert.equal(list.townId, "0972447");
   assert.equal(localityAnchor("0972447"), "m-0972447");
   assert.deepEqual(list.villages, [
-    { id: "11", label: "Dąbrowa (gm. Lubaczów)", streets: [] },
+    { id: "11", label: placeLabel("Dąbrowa", null), streets: [] },
     {
       id: "0606234",
-      label: "Lisie Jamy (gm. Lubaczów)",
-      streets: [{ id: "9", label: "ul. Polna" }],
+      label: placeLabel("Lisie Jamy", null),
+      streets: [
+        {
+          id: "9",
+          label: placeLabel(streetName("ul.", "Polna"), "Lisie Jamy"),
+        },
+      ],
     },
-    {
-      id: "10",
-      label: "Szczutków (gm. Lubaczów)",
-      streets: [],
-    },
+    { id: "12", label: placeLabel("Smolińce", "Lisie Jamy"), streets: [] },
+    { id: "10", label: placeLabel("Szczutków", null), streets: [] },
   ]);
 });
 
