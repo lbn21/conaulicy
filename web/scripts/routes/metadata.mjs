@@ -53,8 +53,12 @@ export async function check(server, failures) {
     if (response.status !== status) {
       failures.push(`${path}: ${response.status}, want ${status}`);
     }
+    // The h1's text with plain spaces: its one-letter words are tied with
+    // U+00A0 (lib/typography.ts), the title's are not (t450).
     const h1 = all(html, /<h1[^>]*>([\s\S]*?)<\/h1>/g).map((text) =>
-      decode(text.replace(/<[^>]*>/g, "")).trim(),
+      decode(text.replace(/<[^>]*>/g, ""))
+        .replace(/\u00a0/g, " ")
+        .trim(),
     );
     const title = all(html, /<title>([^<]*)<\/title>/g).map(decode);
     const error = html.includes('class="govuk-error-summary"') ? "Błąd: " : "";
