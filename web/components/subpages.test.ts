@@ -12,6 +12,7 @@ import type { PlaceView } from "../lib/schedule.ts";
 import { laterNote } from "../lib/schedule-notes.ts";
 import { SKIP_TARGET_ID } from "../lib/skip-target.ts";
 import { SEARCH_ACTION } from "../lib/static-pages.ts";
+import { tieOneLetterWords } from "../lib/typography.ts";
 import { wasteCalendarRefresh, wasteSchedule } from "../lib/waste-module.ts";
 import {
   bothViews,
@@ -242,13 +243,15 @@ test("the calendar's help is CalendarBlock's: the same words on both pages", () 
     /<div class="govuk-details__text"><p class="govuk-body">([^<]+)<\/p><ul /.exec(
       block,
     )?.[1];
-  assert.equal(first(waste), wasteCalendarRefresh(ZUKI));
+  assert.equal(first(waste), tieOneLetterWords(wasteCalendarRefresh(ZUKI)));
   assert.equal(
     first(cuts),
-    waterCalendarRefresh(
-      water(
-        bothViews([storedPost(POST_39885, CHECKED)], CHECKED, NOW, []),
-        ZUKI,
+    tieOneLetterWords(
+      waterCalendarRefresh(
+        water(
+          bothViews([storedPost(POST_39885, CHECKED)], CHECKED, NOW, []),
+          ZUKI,
+        ),
       ),
     ),
   );
@@ -256,10 +259,12 @@ test("the calendar's help is CalendarBlock's: the same words on both pages", () 
     block
       .slice(block.indexOf("<details"))
       .replace(/<p class="govuk-body">[^<]+<\/p>/, "");
-  const bullets = CALENDAR_STEPS.map((step) => `<li>${step}</li>`).join("");
+  const bullets = CALENDAR_STEPS.map(
+    (step) => `<li>${tieOneLetterWords(step)}</li>`,
+  ).join("");
   assert.equal(CALENDAR_STEPS.length, 5);
   for (const block of [waste, cuts]) {
-    assert.ok(block.includes(`>${CALENDAR_CHECK}<`), block);
+    assert.ok(block.includes(`>${tieOneLetterWords(CALENDAR_CHECK)}<`), block);
     assert.ok(
       block.includes(
         `<ul class="govuk-list govuk-list--bullet">${bullets}</ul>`,
@@ -567,8 +572,8 @@ test("/pogoda: no subpage, like any unknown slug", () => {
 
 test("every subpage with no data now: its frame, then the hub's one line, nothing else", () => {
   for (const [module, line] of [
-    [MODULES.woda, unchecked(MODULES.woda)],
-    [MODULES.prad, unchecked(MODULES.prad)],
+    [MODULES.woda, tieOneLetterWords(unchecked(MODULES.woda))],
+    [MODULES.prad, tieOneLetterWords(unchecked(MODULES.prad))],
   ] as const) {
     const html = unicons(
       renderToStaticMarkup(
@@ -578,7 +583,7 @@ test("every subpage with no data now: its frame, then the hub's one line, nothin
     assert.match(
       html,
       new RegExp(
-        `</nav><h1 id="${SKIP_TARGET_ID}" tabindex="-1" class="govuk-heading-l"><span class="app-tile app-mod app-mod--${module.id}"><svg/></span>${moduleHeading(module, { place: ZUKI })}</h1><p class="govuk-body"><a [^>]*>${SEARCH_ACTION.change}.*?</a></p></div><div class="app-mod app-mod--${module.id}"><p class="app-empty govuk-body">${line.replace(/\./g, "\\.")}</p></div></div></div>$`,
+        `</nav><h1 id="${SKIP_TARGET_ID}" tabindex="-1" class="govuk-heading-l"><span class="app-tile app-mod app-mod--${module.id}"><svg/></span>${tieOneLetterWords(moduleHeading(module, { place: ZUKI }))}</h1><p class="govuk-body"><a [^>]*>${SEARCH_ACTION.change}.*?</a></p></div><div class="app-mod app-mod--${module.id}"><p class="app-empty govuk-body">${line.replace(/\./g, "\\.")}</p></div></div></div>$`,
       ),
       module.id,
     );
