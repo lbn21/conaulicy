@@ -1,16 +1,14 @@
 import { Day, LaterCard } from "@/components/day";
+import { nothingHappens } from "@/lib/hub";
 import type { PlaceView } from "@/lib/schedule";
 import { collapse, later, onDay } from "@/lib/timeline";
 import type { Item } from "@/lib/upcoming";
 import { days, WINDOW } from "@/lib/window";
 
-/** What the timeline says with nothing in the window and nothing later. */
-const EMPTY = "Na razie nic się nie dzieje pod tym adresem.";
-
 // „Najbliższe 7 dni”: h2, then a card per
 // day from the read's day (lib/timeline.ts; a run of 2+ empty days as
 // one, today included), then „Później”; with nothing in the window and
-// nothing after it, one line instead (EMPTY). Never fetches: the hub's one read
+// nothing after it, one line instead (lib/hub.ts nothingHappens). Never fetches: the hub's one read
 // (components/hub.tsx hubData) gives every module's items.
 
 export function Timeline({
@@ -37,7 +35,7 @@ export function Timeline({
         Najbliższe {n} dni
       </h2>
       {byDay.every((entries) => entries.length === 0) && after.length === 0 ? (
-        <p className="app-empty govuk-body">{EMPTY}</p>
+        <p className="app-empty govuk-body">{nothingHappens("address")}</p>
       ) : (
         // A vertical timeline (site.scss .app-timeline): the
         // line and carets are CSS only, each day's dot an empty span

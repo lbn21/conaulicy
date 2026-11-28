@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { DayWord } from "@/components/day-word";
 import { FunctionRows } from "@/components/function-rows";
 import { dayParts, dayRange, dayWord } from "@/lib/dates";
+import { nothingHappens } from "@/lib/hub";
 import type { PlaceView } from "@/lib/schedule";
 import type { DayGroup, Entry } from "@/lib/timeline";
 
@@ -12,17 +13,13 @@ import type { DayGroup, Entry } from "@/lib/timeline";
 // screen readers only, the line aria-hidden, so it is read once, with the
 // date); an empty day the same, a plain row, no card and no badge, today
 // and tomorrow too (t373: a card only for a day with something), over
-// „Nic się nie dzieje tego dnia.” („…w tych dniach.” for a run); a run of them („11–15 listopada”, Intl's
+// lib/hub.ts nothingHappens, for a day or a run; a run of them („11–15 listopada”, Intl's
 // formatRange) no weekday line, its line dashed alongside it; „Później” a
 // card at the ringed end of the line. Each li starts with its dot, an
 // empty aria-hidden span (site.scss lays it out on the grid); the li
 // holding the read's day (place.today) is marked app-timeline__today, its
 // dot filled, whatever the row is; an empty one says „dzisiaj” (Intl's
 // word) to screen readers only, after its date.
-
-/** What an empty day says; a run of them, the same in the plural. */
-const NOTHING = "Nic się nie dzieje tego dnia.";
-const NOTHING_RUN = "Nic się nie dzieje w tych dniach.";
 
 /**
  * A timeline card, every kind the same: the date as an h3,
@@ -124,7 +121,7 @@ export function Day({
       >
         {empty ? (
           <p className="govuk-body-s govuk-!-margin-bottom-0">
-            {single ? NOTHING : NOTHING_RUN}
+            {nothingHappens(single ? "day" : "days")}
           </p>
         ) : (
           <FunctionRows entries={entries} place={place} />

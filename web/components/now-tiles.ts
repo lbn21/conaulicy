@@ -1,10 +1,11 @@
 import "server-only";
 import type { IconName } from "@/components/icon";
 import type { ModuleId } from "@/lib/address-routes";
+import { capitalised, noneOf } from "@/lib/hub";
 import { IMGW_PAGE } from "@/lib/imgw-shown";
 import type { LiveReads } from "@/lib/live-reads";
 import {
-  counted,
+  countValue,
   type NowLink,
   type NowTileData,
   powerInWindow,
@@ -66,7 +67,7 @@ const pogoda: NowTileDef = {
     if (data.shown?.notice && !top) return null;
     if (!top)
       return {
-        value: "Brak ostrzeżeń",
+        value: capitalised(noneOf("pogoda")),
         note: "teraz, w powiecie lubaczowskim",
         empty: true,
         changedAt,
@@ -100,10 +101,7 @@ const woda: NowTileDef = {
       0,
     );
     return {
-      value:
-        count > 0
-          ? counted(count, ["przerwa", "przerwy", "przerw"])
-          : "Brak przerw",
+      value: countValue("woda", count),
       note: IN_WINDOW,
       empty: count === 0,
       changedAt: changed.length > 0 ? Math.max(...changed) : null,
@@ -122,10 +120,7 @@ const prad: NowTileDef = {
     if (!copy || typeof copy === "string") return null;
     const count = powerInWindow(copy.feed, range, now);
     return {
-      value:
-        count > 0
-          ? counted(count, ["przerwa", "przerwy", "przerw"])
-          : "Brak przerw",
+      value: countValue("prad", count),
       note: IN_WINDOW,
       empty: count === 0,
       changedAt: copy.changedAt,
@@ -144,10 +139,7 @@ const smieci: NowTileDef = {
   async read(range) {
     const { count } = await wasteInWindow(range.from, range.until);
     return {
-      value:
-        count > 0
-          ? counted(count, ["odbiór", "odbiory", "odbiorów"])
-          : "Brak odbiorów",
+      value: countValue("smieci", count),
       note: `${IN_WINDOW}, różne dni dla ulic`,
       empty: count === 0,
       changedAt: null,

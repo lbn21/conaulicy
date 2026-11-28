@@ -3,6 +3,7 @@
 // subpages' source line and the freshness line. Pure, so the unit tests
 // read it.
 
+import type { ModuleId } from "./address-routes.ts";
 import { CADENCES, type Cadence } from "./cadence.ts";
 import {
   addDays,
@@ -90,6 +91,55 @@ export const uncheckedText = (subject: string) => `${UNCHECKED} ${subject}.`;
 /** A module with no data now, by its subject. */
 export const unchecked = (module: { subject: string }) =>
   uncheckedText(module.subject);
+
+// Empty states (t445): every page's words for „nothing here” come from
+// here, one pattern per meaning, parameterised by module and place:
+//  - a module with nothing in a span (the home tiles, the address page's
+//    cards): „Brak ‹what›”, its span after it or in the line under it;
+//  - water with nothing announced at all (its subpage and gmina-wide
+//    page): „Brak zapowiedzianych ‹what› ‹where›”; power, whose source
+//    lists failures too, „Brak ‹what› ‹where›” (lib/power-module.ts);
+//  - nothing from any module (the timeline): „Nic się nie dzieje ‹when›.”.
+// Phrases are lowercase (capitalised at a line's start, lib/dates.ts);
+// the last is a sentence. Never a check that failed: that is UNCHECKED.
+
+/**
+ * A module's items, in Intl.PluralRules' Polish categories (one, few,
+ * many), for counts (lib/now-panel.ts counted) and for none („brak”
+ * takes the many form, as Intl selects for 0).
+ */
+export const ITEMS: Record<ModuleId, [string, string, string]> = {
+  smieci: ["odbiór", "odbiory", "odbiorów"],
+  woda: ["przerwa", "przerwy", "przerw"],
+  prad: ["przerwa", "przerwy", "przerw"],
+  pogoda: ["ostrzeżenie", "ostrzeżenia", "ostrzeżeń"],
+};
+
+/** Where an empty state is about: the address, or the area (lib/modules.ts Scope). */
+export const WHERE = {
+  address: "pod tym adresem",
+  area: "w Lubaczowie ani w gminie",
+} as const;
+export type EmptyWhere = keyof typeof WHERE;
+
+/** A module with nothing in a span: „brak przerw”, „brak odbiorów w ciągu 7 dni”. */
+export const noneOf = (id: ModuleId, when?: string) =>
+  `brak ${ITEMS[id][2]}${when ? ` ${when}` : ""}`;
+
+/** A module with nothing announced `where`: „brak zapowiedzianych przerw pod tym adresem”. */
+export const noneAnnounced = (id: ModuleId, where: EmptyWhere) =>
+  `brak zapowiedzianych ${ITEMS[id][2]} ${WHERE[where]}`;
+
+/** The timeline's spans with nothing: a day, a run of days, the address. */
+const NOTHING_IN = {
+  day: "tego dnia",
+  days: "w tych dniach",
+  address: WHERE.address,
+} as const;
+
+/** Nothing from any module: „Nic się nie dzieje tego dnia.” */
+export const nothingHappens = (span: keyof typeof NOTHING_IN) =>
+  `Nic się nie dzieje ${NOTHING_IN[span]}.`;
 
 /**
  * A subpage's source line, the first of its source note's
