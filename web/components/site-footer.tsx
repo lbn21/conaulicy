@@ -11,8 +11,9 @@ import { AUTHOR_LINE, STATIC_PAGES } from "@/lib/static-pages";
 // footer: logo, navigation and section break (once there is enough to
 // navigate), meta links and text, licence, and the copyright on the right. Never GOV.UK's crown, crest, Open Government
 // Licence or Crown copyright: our plate takes the crown's place (with the
-// crown's 25 px margin as a GOV.UK override class, not the crown class), and
-// the copyright is plain text (govuk-footer__copyright-logo is the crest).
+// crown's static 25 px margin as a GOV.UK override class, not the crown
+// class, so the links below sit 30 px from it and from the section break
+// at every width, t449), and the copyright is plain text (govuk-footer__copyright-logo is the crest).
 // The same on every page. The code licences are credited on /dostepnosc.
 
 /**
@@ -42,7 +43,7 @@ function FooterPlate() {
     <svg
       aria-hidden="true"
       focusable="false"
-      className="govuk-!-margin-bottom-5"
+      className="govuk-!-static-margin-bottom-5"
       width="37"
       height="30"
       viewBox={`0 0 ${PLATE_WIDTH} ${LOGO_HEIGHT}`}
@@ -67,9 +68,10 @@ export function SiteFooter() {
                     key={section.title}
                     className="govuk-footer__section govuk-grid-column-full"
                   >
-                    <h2 className="govuk-footer__heading govuk-heading-m">
-                      {section.title}
-                    </h2>
+                    {/* The section's label for screen readers, as the meta
+                      links' (t449): its links are the pages' h1s, which
+                      already say where (lib/modules.ts headingParts). */}
+                    <h2 className="govuk-visually-hidden">{section.title}</h2>
                     <ul className="govuk-footer__list">
                       {section.items.map((item) => (
                         <li key={item.href} className="govuk-footer__list-item">
