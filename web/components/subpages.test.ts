@@ -10,6 +10,7 @@ import { CUT_100 } from "../lib/mzgkim-fixture.ts";
 import { PGE_GENITIVE } from "../lib/power-module.ts";
 import type { PlaceView } from "../lib/schedule.ts";
 import { laterNote } from "../lib/schedule-notes.ts";
+import { SEARCH_ACTION } from "../lib/static-pages.ts";
 import { wasteCalendarRefresh, wasteSchedule } from "../lib/waste-module.ts";
 import {
   bothViews,
@@ -139,8 +140,8 @@ const SKELETON = [
   // target (components/skip-target.tsx), its id first.
   'class="govuk-caption-l">',
   'class="govuk-heading-l">',
-  // „Zmień adres”, GOV.UK's Change link.
-  'govuk-link--no-visited-state" href="/"',
+  // The band's last line, GOV.UK's Change link (SEARCH_ACTION).
+  `href="${SEARCH_ACTION.path}">${SEARCH_ACTION.change}`,
 ];
 /** The source block with the check, the page's last. */
 const SOURCE = [
@@ -575,7 +576,7 @@ test("every subpage with no data now: its frame, then the hub's one line, nothin
     assert.match(
       html,
       new RegExp(
-        `<h1 class="govuk-heading-l"><span class="app-tile app-mod app-mod--${module.id}"><svg/></span>${moduleHeading(module, { place: ZUKI })}</h1><p class="govuk-body"><a [^>]*>Zmień adres.*?</a></p></div><div class="app-mod app-mod--${module.id}"><p class="app-empty govuk-body">${line.replace(/\./g, "\\.")}</p></div></div></div>$`,
+        `<h1 class="govuk-heading-l"><span class="app-tile app-mod app-mod--${module.id}"><svg/></span>${moduleHeading(module, { place: ZUKI })}</h1><p class="govuk-body"><a [^>]*>${SEARCH_ACTION.change}.*?</a></p></div><div class="app-mod app-mod--${module.id}"><p class="app-empty govuk-body">${line.replace(/\./g, "\\.")}</p></div></div></div>$`,
       ),
       module.id,
     );

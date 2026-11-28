@@ -22,6 +22,7 @@ import {
   GMINA_OUTAGE_PAGES,
   GMINA_OUTAGE_PATH,
   type GminaOutageSlug,
+  SEARCH_ACTION,
 } from "../lib/static-pages.ts";
 import {
   bothViews,
@@ -125,9 +126,9 @@ for (const [name, make] of Object.entries(PAGES)) {
         at(html, `class="app-mod app-mod--${slug}"`),
       ]),
     );
-    // Flat: no breadcrumbs, no caption, no search, no „Zmień adres”.
+    // Flat: no breadcrumbs, no caption, no search, no address to change.
     assert.doesNotMatch(html, /govuk-breadcrumbs|govuk-caption|<input\b/);
-    assert.doesNotMatch(html, /govuk-link--no-visited-state/);
+    assert.ok(!html.includes(SEARCH_ACTION.change));
   });
 
   test(`${name}: the outages' one body, its source last`, () => {
