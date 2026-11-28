@@ -2,7 +2,7 @@
 
 import { createContext, type ReactNode, use } from "react";
 
-// The Warsaw day a page was rendered for: „Dziś” and „Jutro”
+// The Warsaw day a page was rendered for: the relative day words
 // (components/day-word.tsx) and the waste dates from today on
 // (components/pickup-schedule.tsx). Every page is prerendered whole, its
 // words in the HTML; the first cron run after midnight re-renders the

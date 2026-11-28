@@ -1,13 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  dayLead,
-  dayRange,
-  dayWithYear,
-  relativeDay,
-  todayInWarsaw,
-  warsawToIso,
-} from "./dates.ts";
+import { dayRange, warsawToIso } from "./dates.ts";
 import { span } from "./hub.ts";
 import { collapse, type Entry, inWindow, later, onDay } from "./timeline.ts";
 import type { Item } from "./upcoming.ts";
@@ -294,51 +287,5 @@ test("range titles: Intl's formatRange, the month once, years only when they dif
   assert.equal(
     plain(dayRange("2026-12-29", "2027-01-02")),
     "29 grudnia 2026 – 2 stycznia 2027",
-  );
-});
-
-test("„Później”: the day with its weekday and year", () => {
-  assert.equal(dayWithYear("2026-11-30"), "poniedziałek, 30 listopada 2026");
-  assert.equal(dayWithYear("2027-01-04"), "poniedziałek, 4 stycznia 2027");
-});
-
-test("relative words: Intl's, by Warsaw days", () => {
-  assert.deepEqual(
-    [
-      "2026-11-09",
-      "2026-11-10",
-      "2026-11-11",
-      "2026-11-12",
-      "2026-11-13",
-      "2026-11-16",
-    ].map((day) => relativeDay(day, "2026-11-10")),
-    ["wczoraj", "dzisiaj", "jutro", "pojutrze", "za 3 dni", "za 6 dni"],
-  );
-  // Across the DST change and the turn of the year.
-  assert.equal(relativeDay("2026-10-26", "2026-10-25"), "jutro");
-  assert.equal(relativeDay("2027-01-01", "2026-12-31"), "jutro");
-});
-
-test("section day lead: „Dziś”, „Jutro”, „Za N dni” for 2 to 7 days, else none", () => {
-  const lead = (day: string) => dayLead(day, "x", "2026-10-28");
-  assert.deepEqual(
-    [
-      "2026-10-27",
-      "2026-10-28",
-      "2026-10-29",
-      "2026-10-30",
-      "2026-11-04",
-      "2026-11-05",
-    ].map(lead),
-    ["X", "Dziś: x", "Jutro: x", "Za 2 dni: x", "Za 7 dni: x", "X"],
-  );
-  // Across midnight and the DST change, by Warsaw days.
-  assert.equal(
-    dayLead(
-      "2026-10-26",
-      "poniedziałek",
-      todayInWarsaw(new Date(at("2026-10-24T23:30:00Z"))),
-    ),
-    "Jutro: poniedziałek",
   );
 });

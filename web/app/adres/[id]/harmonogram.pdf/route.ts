@@ -6,8 +6,7 @@ import QRCode from "qrcode";
 import { SITE_URL } from "@/lib/config.generated";
 import { readableInk } from "@/lib/contrast";
 import { pdfPage } from "@/lib/data-pages";
-import { monthTitle } from "@/lib/date-labels";
-import { absoluteDay } from "@/lib/dates";
+import { dayLabel, dayParts, monthTitle } from "@/lib/dates";
 import { GOVUK_COLOUR, GOVUK_FUNCTIONAL } from "@/lib/govuk-colours";
 import { LOCALE } from "@/lib/locale";
 import {
@@ -383,7 +382,7 @@ function inkOf(
 }
 
 function weekdayName(iso: string): string {
-  return absoluteDay(iso).split(",")[0];
+  return dayParts(iso, null).weekday;
 }
 
 /**
@@ -414,8 +413,9 @@ function moved(day: PickupDay): string | null {
 
 function spoken(day: PickupDay): string {
   const from = moved(day);
-  const when = absoluteDay(day.date);
-  return from ? `${when} (zamiast: ${absoluteDay(from)})` : when;
+  // Under its month's title, with its year: no year of its own.
+  const when = dayLabel(day.date, null);
+  return from ? `${when} (zamiast: ${dayLabel(from, null)})` : when;
 }
 
 // ---------------------------------------------------------------- render

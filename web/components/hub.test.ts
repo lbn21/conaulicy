@@ -2,7 +2,13 @@ import assert from "node:assert/strict";
 import { mock, test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { dayFace, relativeDay } from "../lib/dates.ts";
+import {
+  capitalised,
+  dayLabel,
+  dayLine,
+  dayParts,
+  dayWord,
+} from "../lib/dates.ts";
 import { unchecked } from "../lib/hub.ts";
 import { copyAt } from "../lib/imgw-fixture.ts";
 import { IMGW_PAGE } from "../lib/imgw-shown.ts";
@@ -23,6 +29,7 @@ import { type Water, water } from "../lib/water-module.ts";
 import { type Weather, weather } from "../lib/weather-module.ts";
 import { zukView } from "../lib/zuk-data.ts";
 import { Hub } from "./hub.tsx";
+import { Subpage } from "./module-page.tsx";
 import { PageDay } from "./page-day.tsx";
 
 // The address page (components/hub.tsx Hub) as HubMain renders it, for the
@@ -79,16 +86,14 @@ function unicons(html: string) {
   return html.replace(/<svg\b.*?<\/svg>/g, "<svg/>");
 }
 /** „, dzisiaj”: an empty row holding today, after its date (Intl's word). */
-const TODAY_WORD = `, ${relativeDay("2026-10-25", "2026-10-25")}`;
+const TODAY_WORD = `, ${dayWord("2026-10-25", "2026-10-25")}`;
 const count = (html: string, text: string) => html.split(text).length - 1;
 /**
  * A single day's h3 as its text reads (t385): the date alone on screen,
- * its weekday (Intl's, lib/dates.ts dayFace) for screen readers only.
+ * its weekday before it for screen readers only, so the heading reads the
+ * site's one label (lib/dates.ts dayLabel).
  */
-const dayHeading = (iso: string) => {
-  const { day, month, weekday } = dayFace(iso);
-  return `${day} ${month}, ${weekday}`;
-};
+const dayHeading = (iso: string) => dayLabel(iso, "2026-10-25");
 /** The text of each `<tag>` in the html, tags stripped. */
 const texts = (html: string, tag: string) =>
   [...html.matchAll(new RegExp(`<${tag}\\b[^>]*>(.*?)</${tag}>`, "g"))].map(
@@ -450,7 +455,7 @@ const rows = (html: string) =>
     badge: /<span class="(app-badge[^"]*)"/.exec(title)?.[1] ?? null,
     weekday,
     hiddenWeekday:
-      /<span class="govuk-visually-hidden">, ([^<]*)<\/span>/.exec(
+      /<span class="govuk-visually-hidden">([^<]+), <\/span>/.exec(
         title,
       )?.[1] ?? null,
   }));
@@ -539,7 +544,7 @@ test("timeline: a day's weekday under its date, not in it; none on a run", () =>
       "2026-10-29",
       "2026-10-30",
       "2026-10-31",
-    ].map((d) => dayFace(d).weekday);
+    ].map((d) => dayParts(d, null).weekday);
     // The heading's visible words: no weekday, its first letter a digit.
     assert.ok(weekdays.every((w) => !row.date.toLowerCase().includes(w)));
     assert.match(row.date, /^\d/);
@@ -553,11 +558,11 @@ test("timeline: a day's weekday under its date, not in it; none on a run", () =>
     }
   }
   // An empty single day too (25), and today's hidden word still one string.
-  assert.equal(list[0].weekday, dayFace("2026-10-25").weekday);
+  assert.equal(list[0].weekday, dayParts("2026-10-25", null).weekday);
   assert.equal(count(wasteOn("2026-10-26", "2026-10-29"), HIDDEN_TODAY), 1);
 });
 
-test("waste only after the window: „Później”, its next pickup with its year", () => {
+test("waste only after the window: „Później”, its next pickup, the site's one day line", () => {
   const html = page(testPlace({ ...STREET, days: STREET.days.slice(1) }));
   const timeline = section(html, "najblizsze-dni");
   assert.deepEqual(texts(timeline, "h3")[0], `25–31 października${TODAY_WORD}`);
@@ -565,9 +570,11 @@ test("waste only after the window: „Później”, its next pickup with its yea
   // „Później”: only the next pickup after the window, its date the value.
   const later = /<li class="app-timeline__later">.*?<\/li>/.exec(timeline)?.[0];
   assert.ok(later);
-  assert.match(
-    later,
-    /<dt class="govuk-summary-list__key"><span class="app-tile app-mod app-mod--smieci"><svg\/><\/span>[^<]+<\/dt><dd class="govuk-summary-list__value">Wtorek, 3 listopada 2026<\/dd>/,
+  assert.equal(
+    /<dt class="govuk-summary-list__key"><span class="app-tile app-mod app-mod--smieci"><svg\/><\/span>[^<]+<\/dt><dd class="govuk-summary-list__value">([^<]+)<\/dd>/.exec(
+      later,
+    )?.[1],
+    dayLine("2026-11-03", "2026-10-25"),
   );
   assert.doesNotMatch(later, /10 listopada/);
   // The waste subpage's link; the small print has the live sources only.
@@ -651,5 +658,50 @@ test("power: its row as the water's, a range each, after the water; its notice w
   assert.match(
     stale,
     /<div class="govuk-inset-text">(?:(?!<\/div>).)*12:20(?:(?!<\/div>).)*<a href="https:\/\/pgedystrybucja\.pl\/wylaczenia\/aktualne-przerwy-w-dostawie-energii" class="govuk-link">/,
+  );
+});
+
+test("one day, one reading: the hub and the waste subpage say a date the same way", () => {
+  const today = STREET.today;
+  const strip = (html: string) =>
+    html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ");
+  const hub = page(STREET);
+  mock.timers.enable({ apis: ["Date"], now: NOW });
+  let subpage: string;
+  try {
+    subpage = renderToStaticMarkup(
+      createElement(
+        PageDay,
+        { day: today },
+        createElement(Subpage, {
+          module: MODULES.smieci,
+          place: STREET,
+          data: STREET,
+        }),
+      ),
+    );
+  } finally {
+    mock.timers.reset();
+  }
+  // On the subpage, every date is dayLine: two days on (a word,
+  // „pojutrze”) and nine (none).
+  for (const day of ["2026-10-27", "2026-11-03"])
+    assert.ok(strip(subpage).includes(dayLine(day, today)), day);
+  // (On the hub, „Później”'s value is dayLine too: the „Później” test.)
+  // The timeline card: the same label and the same word, in its own
+  // layout (the weekday under the date, the word a badge).
+  const card = texts(section(hub, "najblizsze-dni"), "h3").find((h) =>
+    h.includes(dayLabel("2026-10-27", today, { weekday: false })),
+  );
+  assert.equal(
+    card?.replace(/\s+/g, " "),
+    `${dayLabel("2026-10-27", today)}, ${capitalised(dayWord("2026-10-27", today) ?? "")}`,
+  );
+  // The subpage's big date gives the same word.
+  assert.ok(
+    strip(subpage).includes(
+      capitalised(dayWord("2026-10-27", today) ?? "") +
+        dayParts("2026-10-27", today).day,
+    ),
   );
 });

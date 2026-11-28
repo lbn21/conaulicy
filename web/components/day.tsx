@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { DayWord } from "@/components/day-word";
 import { FunctionRows } from "@/components/function-rows";
-import { dayFace, dayRange, relativeDay } from "@/lib/dates";
+import { dayParts, dayRange, dayWord } from "@/lib/dates";
 import type { PlaceView } from "@/lib/schedule";
 import type { DayGroup, Entry } from "@/lib/timeline";
 
@@ -80,22 +80,26 @@ export function Day({
 }) {
   const empty = entries.length === 0;
   const today = from <= place.today && place.today <= to;
-  const { day, month, weekday } = dayFace(from);
+  const { day, month, year, weekday } = dayParts(from, place.today);
   const single = from === to;
   const title = (
     <>
-      <time dateTime={from}>
-        {single ? `${day} ${month}` : dayRange(from, to)}
-      </time>
+      {/* The weekday first for screen readers, as the site's one label
+        (lib/dates.ts dayLabel): „poniedziałek, 30 listopada”. */}
       {single && (
-        <span className="govuk-visually-hidden">{`, ${weekday}`}</span>
+        <span className="govuk-visually-hidden">{`${weekday}, `}</span>
       )}
-      {!empty && <DayWord day={from} form="title" />}
+      <time dateTime={from}>
+        {single
+          ? `${day} ${month}${year ? ` ${year}` : ""}`
+          : dayRange(from, to)}
+      </time>
+      {!empty && <DayWord day={from} form="badge" />}
       {/* An empty row holding today has no badge: its date alone on
         screen, today's word (Intl's) for screen readers only (t373, c). */}
       {empty && today && (
         <span className="govuk-visually-hidden">
-          {`, ${relativeDay(place.today, place.today)}`}
+          {`, ${dayWord(place.today, place.today)}`}
         </span>
       )}
     </>

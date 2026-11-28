@@ -1,4 +1,4 @@
-import { clockTime, dayGenitive, warsawDay } from "./date-labels.ts";
+import { clockTime, dayMonthTime, warsawDay } from "./dates.ts";
 
 // Whether each live source's last check went well: status/checks.json in
 // the private Blob store (lib/live-store.ts), by the ZUK cron at the end of
@@ -128,11 +128,11 @@ export function liveCopyOf<F extends { fetchedAt: string }>(
   };
 }
 
-/** "9:52" today, else "piątku 30 października, 9:52". */
+/** "9:52" today, else "30 października, 9:52". */
 function since(time: number, now: number): string {
   return warsawDay(time) === warsawDay(now)
     ? clockTime(time)
-    : `${dayGenitive(time)}, ${clockTime(time)}`;
+    : dayMonthTime(time);
 }
 
 /**

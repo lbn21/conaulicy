@@ -313,7 +313,7 @@ test("timeline: every cut its own item, its span from the wall times", () => {
         from: "8:00",
         to: "16:00",
         about: false,
-        until: "wtorku 27 października",
+        until: "27 października",
       },
       emergency: false,
       second: "Cała ulica Żuki.",
@@ -411,7 +411,7 @@ test("section: never the cuts again, the post as its source", () => {
   // never MZGKiM's.
   assert.deepEqual(waterStatus(waterAt(ZUKI)), []);
   assert.deepEqual(waterSources(waterAt(ZUKI)), [
-    [{ href: POST_URL, text: "komunikat gminy z 23 października 2026" }],
+    [{ href: POST_URL, text: "komunikat gminy z 23 października" }],
   ]);
   assert.equal(waterAiNote(waterAt(ZUKI)), aiNote("gminy"));
   // Its where, as written, is the subpage's.
@@ -426,7 +426,7 @@ test("section: never the cuts again, the post as its source", () => {
   assert.ok(days.outages.length > 1);
   assert.deepEqual(waterStatus(days), []);
   assert.deepEqual(waterSources(waterAt(LISIE_JAMY_CICHA)), [
-    [{ href: POST_URL, text: "komunikat gminy z 23 października 2026" }],
+    [{ href: POST_URL, text: "komunikat gminy z 23 października" }],
   ]);
 });
 
@@ -553,7 +553,7 @@ test("town, an MZGKiM cut: shown as a ZUK cut, its own post the source", () => {
   );
   assert.deepEqual(lines(data), []);
   assert.deepEqual(waterSources(data), [
-    [{ href: POST_5237, text: "komunikat MZGKiM z 2 października 2026" }],
+    [{ href: POST_5237, text: "komunikat MZGKiM z 2 października" }],
   ]);
   assert.equal(
     data.outages[0].source.name,
@@ -646,7 +646,7 @@ test("town, an MZGKiM area off our list: a link on every other town page", () =>
     ],
   ]);
   assert.deepEqual(waterSources(data), [
-    [{ href: POST_5237, text: "komunikat MZGKiM z 2 października 2026" }],
+    [{ href: POST_5237, text: "komunikat MZGKiM z 2 października" }],
   ]);
   // Never in a village.
   assert.deepEqual(townAt(SMOLINCE, cut, OCT_3, OCT_3_CHECKED).notices, []);
@@ -665,7 +665,7 @@ test("town, an MZGKiM street in part: „w części ulicy”, its words as writt
     "ulica Jana III Sobieskiego: od siedziby Straży Pożarnej w kierunku Dąbrowy",
   );
   assert.deepEqual(waterSources(data), [
-    [{ href: POST_5108, text: "komunikat MZGKiM z 1 czerwca 2026" }],
+    [{ href: POST_5108, text: "komunikat MZGKiM z 1 czerwca" }],
   ]);
   // Never a village's Sobieskiego, nor Dąbrowa (only a direction).
   const basznia = place({
@@ -734,7 +734,7 @@ test("town, MZGKiM's checks failing: „przy ostatnim udanym sprawdzeniu”, its
   // A ZUK cut: the note joins the card, the source is still its post only.
   assert.deepEqual(waterStatus(cut).at(-1), [staleNote(cut)]);
   assert.deepEqual(waterSources(cut), [
-    [{ href: POST_URL, text: "komunikat gminy z 23 października 2026" }],
+    [{ href: POST_URL, text: "komunikat gminy z 23 października" }],
   ]);
 });
 

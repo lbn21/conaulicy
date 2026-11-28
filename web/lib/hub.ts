@@ -4,9 +4,15 @@
 // read it.
 
 import { CADENCES, type Cadence } from "./cadence.ts";
-import { clockTime, dayGenitive, warsawDay } from "./date-labels.ts";
-import { addDays, capitalised, WARSAW, warsawToIso } from "./dates.ts";
-import { LOCALE } from "./locale.ts";
+import {
+  addDays,
+  capitalised,
+  clockTime,
+  dayLabel,
+  shortDayTime,
+  warsawDay,
+  warsawToIso,
+} from "./dates.ts";
 import type { Span } from "./upcoming.ts";
 
 export { capitalised };
@@ -20,11 +26,10 @@ export type Bins = {
 };
 
 /**
- * A section's first line: its absolute `text` ("piątek, 30 października"),
- * before which DayWord puts „Dziś”, „Jutro” or „Za 5 dni” (`day`, a
- * Warsaw day; lib/dates.ts dayLead).
+ * A line that starts with a Warsaw `day`: DayWord's line, „Pojutrze:
+ * poniedziałek, 30 października” (lib/dates.ts dayLine).
  */
-type DayLead = { day: string; text: string };
+type DayLead = { day: string };
 
 /** A row's or a line's content, in order: text, links and bins. */
 export type Part = string | Link | Bins | DayLead;
@@ -40,22 +45,6 @@ export type Group = Line[];
 
 /** Spaces as no-break spaces: a day and its time never break (t373). */
 const unbroken = (text: string) => text.replaceAll(" ", "\u00a0");
-
-const SHORT = new Intl.DateTimeFormat(LOCALE, {
-  timeZone: WARSAW,
-  day: "2-digit",
-  month: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});
-
-/** An instant as "13.11, 17:45" (DD.MM, HH:MM), Polish time. */
-export function shortDayTime(at: number): string {
-  const part = (type: string) =>
-    SHORT.formatToParts(at).find((p) => p.type === type)?.value ?? "";
-  return `${part("day")}.${part("month")}, ${part("hour")}:${part("minute")}`;
-}
 
 /**
  * A live source in a freshness line: its name (null: a subpage's one
@@ -178,6 +167,6 @@ export function span(
     from: start ? clockTime(Date.parse(start)) : null,
     to: end ? clockTime(Date.parse(end)) : null,
     about,
-    until: dayGenitive(Date.parse(until)),
+    until: dayLabel(warsawDay(Date.parse(until)), null, { weekday: false }),
   };
 }

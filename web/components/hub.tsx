@@ -38,7 +38,7 @@ import { IN_WINDOW, windowOf } from "@/lib/window";
 // Prerendered whole at build for every place (app/adres/[id]/page.tsx),
 // every module's data in one cache scope (hubData, lib/page-cache.ts):
 // re-rendered only when what it shows changes (lib/page-refresh.ts).
-// Dates are absolute; „Dziś” and „Jutro” come with them, for the
+// Dates are absolute; the day's relative word (lib/dates.ts dayWord) comes with them, for the
 // render's Warsaw day (components/page-day.tsx).
 
 const MODULE_LIST = MODULE_IDS.map((slug): Module<unknown> => MODULES[slug]);

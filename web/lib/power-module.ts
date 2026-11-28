@@ -19,14 +19,8 @@
 
 import type { PlaceView } from "@/lib/schedule";
 import { fromTo } from "../components/rows/when.ts";
-import { warsawDay } from "./date-labels.ts";
-import {
-  capitalised,
-  type Group,
-  type Part,
-  span,
-  uncheckedText,
-} from "./hub.ts";
+import { capitalised, warsawDay } from "./dates.ts";
+import { type Group, type Part, span, uncheckedText } from "./hub.ts";
 import { type LiveCopy, liveNotice, UNREADABLE } from "./live-status.ts";
 import { LIST } from "./locale.ts";
 import { hoursRow, type OutagePage } from "./outage-view.ts";

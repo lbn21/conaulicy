@@ -4,10 +4,11 @@
 //   - in each page's HTML: exactly one row marked today
 //     (app-timeline__today), the first; no empty row (app-timeline__empty)
 //     has a badge; today's row, empty, says today's word (Intl's,
-//     lib/dates.ts relativeDay) to screen readers only, after its date, and
+//     lib/dates.ts dayWord) to screen readers only, after its date, and
 //     no other row does; today's card has its strong badge; a day's h3
 //     shows its date alone, no weekday (t385), its weekday a line under it
-//     (aria-hidden) and in the h3 for screen readers only; a run of days
+//     (aria-hidden) and first in the h3 for screen readers only, so the h3
+//     reads the site's one label (lib/dates.ts dayLabel); a run of days
 //     (app-timeline__range) no weekday line;
 //   - rendered, at 390 px, on one place of each kind of today the fixture
 //     gives (something today; an empty today alone before a day with
@@ -19,17 +20,17 @@
 // Which kinds the fixture gives depends on the date, so the check names
 // those it saw; the four at a fixed date are components/hub.test.ts's.
 // Places from the search index, never named here.
-import { dayFace, relativeDay } from "../../lib/dates.ts";
+import { dayParts, dayWord } from "../../lib/dates.ts";
 import { searchIndexOf } from "../lib/server.mjs";
 
 const ITEM = /<li(?: class="([^"]*)")?><span class="app-timeline__dot"/g;
 const ROW = /<li(?: class="[^"]*")?><span class="app-timeline__dot".*?<\/li>/gs;
 /** What an empty row holding today says to screen readers only. */
-const HIDDEN_TODAY = `<span class="govuk-visually-hidden">, ${relativeDay("2026-01-01", "2026-01-01")}</span>`;
+const HIDDEN_TODAY = `<span class="govuk-visually-hidden">, ${dayWord("2026-01-01", "2026-01-01")}</span>`;
 
 /** Intl's weekdays, Monday to Sunday (2026-11-02 a Monday). */
 const WEEKDAYS = [2, 3, 4, 5, 6, 7, 8].map(
-  (d) => dayFace(`2026-11-${String(d).padStart(2, "0")}`).weekday,
+  (d) => dayParts(`2026-11-${String(d).padStart(2, "0")}`, null).weekday,
 );
 const WEEKDAY_LINE =
   /<\/h3><p class="govuk-body-s[^"]*" aria-hidden="true">([^<]*)<\/p>/;
@@ -115,7 +116,7 @@ export async function check({ origin }, failures) {
         !range &&
         line &&
         !heading.includes(
-          `<span class="govuk-visually-hidden">, ${line}</span>`,
+          `<span class="govuk-visually-hidden">${line}, </span>`,
         )
       )
         failures.push(

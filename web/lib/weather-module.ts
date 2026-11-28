@@ -2,7 +2,7 @@
 // warnings for the powiat (lib/imgw-shown.ts), a card each above the
 // timeline (components/warning-cards.tsx), with a notice when
 // the copy is old. Pure, so the unit tests read every state.
-import { dayMonthTime, momentRange } from "./date-labels.ts";
+import { dayMonthTime, momentRange } from "./dates.ts";
 import type { Group } from "./hub.ts";
 import {
   CURRENT,
@@ -40,7 +40,7 @@ export function weather(copy: ImgwRead, now: number): Weather | null {
 /**
  * When a warning applies, in its card: „Trwa do 11 listopada,
  * 19:00.” once it has begun, else „Od 11 listopada, 10:00 do 16:00.”
- * (Intl's range, lib/date-labels.ts momentRange).
+ * (Intl's range, lib/dates.ts momentRange).
  */
 export function warningWhen(warning: ShownWarning, now: number): string {
   const from = Date.parse(warning.from);
