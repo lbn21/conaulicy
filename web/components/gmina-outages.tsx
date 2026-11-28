@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { OutageDetails } from "@/components/outage-page";
 import { PageDay } from "@/components/page-day";
 import { PageHead } from "@/components/page-head";
@@ -89,15 +88,8 @@ export function GminaPage({
               title={moduleHeading(MODULES[slug], "area")}
               icon={slug}
               lead={LEAD[slug]}
-            >
-              <p className="govuk-body">
-                Chcesz sprawdzić tylko swój adres?{" "}
-                <Link href="/" className="govuk-link">
-                  Wyszukaj go na stronie głównej
-                </Link>
-                .
-              </p>
-            </PageHead>
+              search="find"
+            />
             {/* The module's colours for its badges, chips and cards
               (site.scss .app-mod--*), as on its address subpage. */}
             <div className={`app-mod app-mod--${slug}`}>

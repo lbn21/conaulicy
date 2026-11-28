@@ -47,3 +47,16 @@ export const GMINA_OUTAGE_PAGES = GMINA_OUTAGE_SLUGS.map((slug) => ({
 /** Who made the site: in the footer and on „O projekcie”. */
 export const AUTHOR_LINE =
   "Stronę zrobił Jakub Marciniszyn dla mieszkańców Lubaczowa i gminy.";
+
+/**
+ * The band's last line on every page but the home page and the static
+ * pages (docs/layout.md, Page head): the way back to the home page's
+ * search, empty. With an address, GOV.UK's "Change" for it; without one
+ * (`/ulice`, the gmina-wide `/woda` and `/prad`, the 404), the way to
+ * find it. Rendered only by components/search-action.tsx.
+ */
+export const SEARCH_ACTION = {
+  path: "/",
+  change: "Zmień adres",
+  find: "Wyszukaj swój adres na stronie głównej",
+} as const;
