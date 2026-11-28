@@ -168,8 +168,8 @@ const SearchError = createContext<{
 
 /**
  * Holds the search's error state for the page's column. A fresh search on
- * every visit by a link or the search's own push („Zmień adres”, the logo,
- * a footer link: CLAUDE.md, empty), while Back and Forward bring the page
+ * every visit by a link or the search's own push (the band's search
+ * action, the logo, a footer link: CLAUDE.md, empty), while Back and Forward bring the page
  * back as it was left: Next.js keeps a left page in the document (Activity),
  * and its useRouter().bfcacheId changes only on a push or replace, so as a
  * key it starts the column over then

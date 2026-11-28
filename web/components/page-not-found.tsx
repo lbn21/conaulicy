@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { PageHead } from "@/components/page-head";
 
 /** Its H1 and title (GOV.UK: "Page not found"). */
@@ -28,12 +27,8 @@ export function PageNotFound() {
         <PageHead
           title={NOT_FOUND_TITLE}
           lead="Nie ma takiej strony. Może w adresie jest literówka albo link jest nieaktualny."
+          search="find"
         />
-        <p className="govuk-body">
-          <Link href="/" className="govuk-link">
-            Przejdź na stronę główną
-          </Link>
-        </p>
       </div>
     </div>
   );

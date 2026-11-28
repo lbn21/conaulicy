@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { Breadcrumbs, type Crumb, HOME_CRUMB } from "@/components/breadcrumbs";
 import type { IconName } from "@/components/icon";
@@ -129,16 +128,8 @@ export function AddressPage({
           title={heading ?? place.name}
           caption={caption}
           icon={icon}
-        >
-          {/* Like GOV.UK's "Change": back to the search on the home page,
-            the band's last line. */}
-          <p className="govuk-body">
-            <Link href="/" className="govuk-link govuk-link--no-visited-state">
-              Zmień adres
-              <span className="govuk-visually-hidden"> {place.name}</span>
-            </Link>
-          </p>
-        </PageHead>
+          search={{ change: place.name }}
+        />
         {children}
       </div>
     </div>

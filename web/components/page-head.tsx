@@ -1,5 +1,9 @@
 import type { ReactNode } from "react";
 import { type IconName, Tile } from "@/components/icon";
+import {
+  SearchAction,
+  type SearchActionKind,
+} from "@/components/search-action";
 import { SkipTarget } from "@/components/skip-target";
 
 // Every page's head, one frame for the site (docs/layout.md, Page
@@ -7,8 +11,8 @@ import { SkipTarget } from "@/components/skip-target";
 // straight under the header, holding what comes before the content: an
 // address page's breadcrumbs (t400), the caption, the h1 (on a
 // module's page with the module's icon on its tile), a lead paragraph and
-// the page's first action („Zmień adres”, the search). Then the content on
-// white, then the footer's band. site.scss .app-band.
+// the page's first action, the way back to the search (SearchAction). Then
+// the content on white, then the footer's band. site.scss .app-band.
 
 /** GOV.UK's caption and heading classes, by size. */
 const CLASSES = {
@@ -23,7 +27,7 @@ export function PageHead({
   lead,
   size = "l",
   crumbs,
-  children,
+  search,
 }: {
   title: ReactNode;
   caption?: ReactNode;
@@ -34,8 +38,8 @@ export function PageHead({
   size?: "l" | "xl";
   /** The band's first line: an address page's breadcrumbs. */
   crumbs?: ReactNode;
-  /** After the lead: the page's first action. */
-  children?: ReactNode;
+  /** The band's last line: the way back to the home page's search. */
+  search?: SearchActionKind;
 }) {
   const heading = (
     <>
@@ -61,7 +65,7 @@ export function PageHead({
         </SkipTarget>
       )}
       {lead && <p className="govuk-body-l">{lead}</p>}
-      {children}
+      {search && <SearchAction kind={search} />}
     </div>
   );
 }
