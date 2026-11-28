@@ -3,7 +3,6 @@ import { test } from "node:test";
 import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import AccessibilityPage from "../app/dostepnosc/page.tsx";
-import NotFound from "../app/not-found.tsx";
 import AboutPage from "../app/o-projekcie/page.tsx";
 import PrivacyPage from "../app/prywatnosc/page.tsx";
 import {
@@ -21,8 +20,8 @@ import { AddressPage } from "./place-page.tsx";
 
 // The band's last action (components/search-action.tsx): one link to the
 // home page's search, its words from SEARCH_ACTION, the band's last line
-// on every page type that has one, the 404 included; the static pages
-// have none. Structure only: the words are read from SEARCH_ACTION.
+// on every page type that has one; the static pages and the 404 have
+// none (page-not-found.test.ts). Structure only: the words are read from SEARCH_ACTION.
 
 const html = (page: ReactElement) =>
   renderToStaticMarkup(page).replace(/<svg\b.*?<\/svg>/g, "<svg/>");
@@ -77,7 +76,6 @@ const FIND: Record<string, () => ReactElement> = {
       today: "2026-10-25",
       page: power,
     }),
-  "the 404": () => createElement(NotFound),
 };
 
 const CHANGE: Record<string, () => ReactElement> = {
