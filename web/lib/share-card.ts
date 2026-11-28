@@ -10,6 +10,12 @@ export const SITE_NAME = "conaulicy.pl";
 export const SITE_AREA = "Lubaczów i gmina";
 
 /**
+ * The same area after a noun, where a page covers all of it: the
+ * gmina-wide pages' h1 (lib/modules.ts headingParts).
+ */
+export const SITE_AREA_IN = "w Lubaczowie i gminie";
+
+/**
  * The card, line by line as drawn: the name (bold), the tagline (each
  * entry one line, wrapped by hand within the block, never shrunk) and the
  * area (secondary text).

@@ -14,7 +14,7 @@ import { unchecked } from "../lib/hub.ts";
 import { copyAt } from "../lib/imgw-fixture.ts";
 import { IMGW_PAGE } from "../lib/imgw-shown.ts";
 import { IMGW_ATTRIBUTION, IMGW_NAME } from "../lib/imgw-warnings.ts";
-import { MODULES } from "../lib/modules.ts";
+import { findSubpage, MODULES, moduleHeading } from "../lib/modules.ts";
 import type { PgeOutage } from "../lib/pge-feed.ts";
 import { type Power, power } from "../lib/power-module.ts";
 import type { PlaceView } from "../lib/schedule.ts";
@@ -30,6 +30,7 @@ import { type Water, water } from "../lib/water-module.ts";
 import { type Weather, weather } from "../lib/weather-module.ts";
 import { windowOf } from "../lib/window.ts";
 import { zukView } from "../lib/zuk-data.ts";
+import { subpageHref } from "./function-rows.tsx";
 import { Hub } from "./hub.tsx";
 import { Subpage } from "./module-page.tsx";
 import { NowPanel } from "./now-panel.tsx";
@@ -324,8 +325,11 @@ test("„Wszystko o Twoim adresie” and the small print: a link per module with
   // how many in the window: a badge when there are some, else plain grey
   // text, never a pill.
   const links = section(html, "wszystko");
-  assert.deepEqual(texts(links, "a"), [MODULES.woda.more, MODULES.prad.more]);
-  assert.deepEqual(texts(links, "h3"), [MODULES.woda.more, MODULES.prad.more]);
+  const names = [MODULES.woda, MODULES.prad].map((m) =>
+    moduleHeading(m, { place: VILLAGE }),
+  );
+  assert.deepEqual(texts(links, "a"), names);
+  assert.deepEqual(texts(links, "h3"), names);
   for (const card of links.split("<li ").slice(1))
     assert.equal(count(card, "<a "), 1);
   const badges = [
@@ -402,6 +406,35 @@ test("a live module not checked says so; nothing is claimed for it", () => {
   assert.doesNotMatch(html, /\/woda"|\/prad"|\/pogoda"/);
 });
 
+// Each card's link names the page it opens (t444): its text, the hidden
+// part included, is that subpage's h1 for this address, never the
+// gmina-wide page's.
+test("„Wszystko o Twoim adresie”: each link's text is its target's h1", () => {
+  for (const [place, html] of [
+    [STREET, page(STREET)],
+    [VILLAGE, page(VILLAGE, CUTS, WARNINGS)],
+  ] as const) {
+    const cards = [
+      ...section(html, "wszystko").matchAll(
+        /<a [^>]*href="([^"]+)">(.*?)<\/a>/g,
+      ),
+    ];
+    assert.ok(cards.length > 0, place.id);
+    for (const [, href, text] of cards) {
+      const module = findSubpage(href.split("/").at(-1) ?? "");
+      assert.ok(module, href);
+      assert.equal(href, subpageHref(module, place));
+      const target = renderToStaticMarkup(
+        createElement(Subpage, { module, place, data: null }),
+      );
+      const h1 = /<h1\b[^>]*>(.*?)<\/h1>/.exec(target)?.[1] ?? "";
+      const words = (html: string) => html.replace(/<[^>]+>/g, "");
+      assert.equal(words(text), words(h1));
+      assert.notEqual(words(text), moduleHeading(module, "area"));
+    }
+  }
+});
+
 test("nothing in the window and nothing later: one line, no cards; the links and small print stay", () => {
   // A street with its waste source but no dates left; water and weather
   // not checked (their notices say so).
@@ -411,7 +444,9 @@ test("nothing in the window and nothing later: one line, no cards; the links and
     /^<section aria-labelledby="najblizsze-dni"><h2 id="najblizsze-dni" class="govuk-heading-m">[^<]+<\/h2><p class="app-empty govuk-body">[^<]+<\/p><\/section>$/,
   );
   assert.doesNotMatch(html, /app-timeline/);
-  assert.ok(section(html, "wszystko").includes(`>${MODULES.smieci.more}</a>`));
+  assert.ok(
+    section(html, "wszystko").includes(`>${MODULES.smieci.topic}<span`),
+  );
   // The waste schedule has no freshness line: its source says it all.
   assert.ok(!checkTimes(html).has(MODULES.smieci.title));
   // IMGW not read: none of its wording.
@@ -584,7 +619,7 @@ test("waste only after the window: „Później”, its next pickup, the site's 
   // The waste subpage's link; the small print has the live sources only.
   assert.ok(
     section(html, "wszystko").includes(
-      `<a class="govuk-link govuk-link--text-colour govuk-link--no-underline app-item__link" href="/adres/0000001-00001/smieci">${MODULES.smieci.more}</a>`,
+      `<a class="govuk-link govuk-link--text-colour govuk-link--no-underline app-item__link" href="/adres/0000001-00001/smieci">${MODULES.smieci.topic}<span class="govuk-visually-hidden">`,
     ),
   );
   const checks = smallPrint(html);

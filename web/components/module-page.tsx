@@ -7,9 +7,14 @@ import { subpage } from "@/lib/address-pages";
 import { unchecked } from "@/lib/hub";
 import { indexable } from "@/lib/indexing";
 import type { SubpageId } from "@/lib/module-ids";
-import { MODULES, type Module } from "@/lib/modules";
+import {
+  MODULES,
+  type Module,
+  moduleHeading,
+  moduleTitle,
+} from "@/lib/modules";
 import { pageData } from "@/lib/page-cache";
-import { placePath, titleLabel } from "@/lib/places";
+import { placePath } from "@/lib/places";
 import type { PlaceView } from "@/lib/schedule";
 import { pageMetadata } from "@/lib/share";
 
@@ -31,7 +36,7 @@ const subpageData = cache(
 
 /**
  * A subpage's metadata, the same for every module: its own canonical, the
- * title "<h1> – <place>", the module's description of the place; never a
+ * title its h1 with the locality (lib/modules.ts moduleTitle), the module's description of the place; never a
  * search result unless the module says it may be (Module.indexed), its
  * links followed.
  */
@@ -46,7 +51,7 @@ export async function subpageMetadata(
   return {
     ...pageMetadata({
       path: `${placePath(id)}/${module.id}`,
-      title: `${module.pageTitle} – ${titleLabel(place.label)}`,
+      title: moduleTitle(module, { place }),
       description: module.description(place),
     }),
     ...(!module.indexed?.(place) && {
@@ -78,7 +83,8 @@ export async function ModuleMain({
 
 /**
  * Every module's subpage, one frame (components/place-page.tsx
- * AddressPage): the place as the caption, the module's h1; then its body
+ * AddressPage): the place as the caption, the module's h1 for the
+ * address (moduleHeading); then its body
  * (Module.Details, its source and freshness at the bottom), or, with no
  * data now, the address page's line that it could not be checked
  * (lib/hub.ts unchecked).
@@ -96,7 +102,7 @@ export function Subpage({
     <AddressPage
       place={place}
       caption={placeCaption(place)}
-      heading={module.pageTitle}
+      heading={moduleHeading(module, { place })}
       icon={module.id}
     >
       {/* The module's colours for everything in its body (site.scss

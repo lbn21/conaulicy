@@ -22,6 +22,7 @@ import { WEATHER_SUBJECT } from "@/lib/imgw-shown";
 import type { LiveReads } from "@/lib/live-reads";
 import { outageDescription } from "@/lib/outage-view";
 import { SOURCE_TAGS, type SourceTag } from "@/lib/page-cache";
+import { titleLabel } from "@/lib/places";
 import { loadPower } from "@/lib/power-load";
 import {
   PGE_GENITIVE,
@@ -34,6 +35,7 @@ import {
 } from "@/lib/power-module";
 import { getPlace, type PlaceView } from "@/lib/schedule";
 import { placeDescription } from "@/lib/schedule-notes";
+import { SITE_AREA_IN } from "@/lib/share-card";
 import type { Entry } from "@/lib/timeline";
 import type { Item } from "@/lib/upcoming";
 import { wasteSources, wasteStatus } from "@/lib/waste-module";
@@ -101,12 +103,11 @@ export type Module<D> = {
   /** How often its source is checked (lib/cadence.ts); null: never. */
   cadence: Cadence | null;
   /**
-   * Its link to the subpage in „Wszystko o Twoim adresie”, saying where
-   * it goes („Wszystkie przerwy w dostawie wody”), never a bare „Szczegóły”.
+   * What its pages are about, the start of each one's h1 (moduleHeading):
+   * „Przerwy w dostawie wody”; its card's visible words on the address
+   * page.
    */
-  more: string;
-  /** The subpage's h1; its title is "<h1> – <place>". */
-  pageTitle: string;
+  topic: string;
   /** The subpage's description, of the place (without its number). */
   description(place: PlaceView): string;
   /**
@@ -124,8 +125,7 @@ const waste: Module<PlaceView> = {
   id: "smieci",
   title: "śmieci",
   tags: [SOURCE_TAGS.dataset],
-  more: "Wszystkie terminy odbioru śmieci",
-  pageTitle: "Odbiór śmieci",
+  topic: "Odbiór śmieci",
   load: (id, reads) => getPlace(id, reads.now),
   upcoming: wasteUpcoming,
   notices: (place) =>
@@ -151,8 +151,7 @@ const woda: Module<Water> = {
   id: "woda",
   title: "woda",
   tags: [SOURCE_TAGS.dataset, SOURCE_TAGS.water],
-  more: "Wszystkie przerwy w dostawie wody",
-  pageTitle: "Przerwy w dostawie wody",
+  topic: "Przerwy w dostawie wody",
   load: loadWater,
   upcoming: waterUpcoming,
   notices: waterNotices,
@@ -164,7 +163,7 @@ const woda: Module<Water> = {
   changedAt: (data) => data.changedAt,
   cadence: "water",
   description: (place) =>
-    outageDescription(woda.pageTitle, place, waterWhose(place)),
+    outageDescription(woda.topic, place, waterWhose(place)),
   Details: WaterDetails,
 };
 
@@ -176,8 +175,7 @@ const prad: Module<Power> = {
   id: "prad",
   title: "prąd",
   tags: [SOURCE_TAGS.dataset, SOURCE_TAGS.pge],
-  more: "Wszystkie przerwy w dostawie prądu",
-  pageTitle: "Przerwy w dostawie prądu",
+  topic: "Przerwy w dostawie prądu",
   load: loadPower,
   upcoming: powerUpcoming,
   notices: powerNotices,
@@ -188,8 +186,7 @@ const prad: Module<Power> = {
   sources: powerSources,
   changedAt: (data) => data.changedAt,
   cadence: "live",
-  description: (place) =>
-    outageDescription(prad.pageTitle, place, PGE_GENITIVE),
+  description: (place) => outageDescription(prad.topic, place, PGE_GENITIVE),
   Details: outageDetails(powerPage),
 };
 
@@ -203,8 +200,7 @@ const pogoda: Module<Weather> = {
   // IMGW's changes are warnings.
   title: "ostrzeżenia IMGW",
   tags: [SOURCE_TAGS.imgw],
-  more: "Ostrzeżenia pogodowe IMGW",
-  pageTitle: "Ostrzeżenia pogodowe IMGW",
+  topic: "Ostrzeżenia pogodowe IMGW",
   async load(_place, reads) {
     return weather(await reads.imgw(), reads.now);
   },
@@ -235,6 +231,55 @@ export const MODULES: { [K in ModuleId]: Module<ModuleData[K]> } = {
   prad,
   pogoda,
 };
+
+/**
+ * Which of a module's pages a heading names: one address's subpage
+ * (/adres/<id>/woda), or the whole area's (/woda, /prad).
+ */
+export type Scope = "area" | { place: Pick<PlaceView, "name" | "label"> };
+
+/**
+ * A module's page's h1, in two parts: its topic, then its scope, so the
+ * address subpage and the area page never share one (t444). The address
+ * as the address page's h1 gives it (the place's name): „Przerwy w
+ * dostawie wody – ul. Leśna”; the area: „Przerwy w dostawie wody w
+ * Lubaczowie i gminie”. Every page that names a module's page takes it
+ * from here: the h1, the <title> (moduleTitle), the address page's card
+ * (its topic shown, its scope for screen readers, components/hub.tsx),
+ * the footer (etl/sources.yaml, tested) and /o-projekcie.
+ */
+export function headingParts(
+  module: Pick<Module<unknown>, "topic">,
+  scope: Scope,
+): { topic: string; scope: string } {
+  return {
+    topic: module.topic,
+    scope: scope === "area" ? ` ${SITE_AREA_IN}` : ` – ${scope.place.name}`,
+  };
+}
+
+/** The h1 (headingParts), whole. */
+export function moduleHeading(
+  module: Pick<Module<unknown>, "topic">,
+  scope: Scope,
+): string {
+  const parts = headingParts(module, scope);
+  return parts.topic + parts.scope;
+}
+
+/**
+ * The page's title, before „ – conaulicy.pl” (lib/share.ts): its h1; an
+ * address's with its locality too, as the address page's (titleLabel):
+ * „Przerwy w dostawie wody – ul. Leśna, Lubaczów” (docs/layout.md).
+ */
+export function moduleTitle(
+  module: Pick<Module<unknown>, "topic">,
+  scope: Scope,
+): string {
+  return scope === "area"
+    ? moduleHeading(module, scope)
+    : `${module.topic} – ${titleLabel(scope.place.label)}`;
+}
 
 /** A module with a subpage, by its slug; null for any other slug. */
 export function findSubpage(slug: string): Module<unknown> | null {

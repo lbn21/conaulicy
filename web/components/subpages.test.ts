@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { dayLine, todayInWarsaw } from "../lib/dates.ts";
 import { unchecked } from "../lib/hub.ts";
 import { LIST } from "../lib/locale.ts";
-import { findSubpage, MODULES } from "../lib/modules.ts";
+import { findSubpage, MODULES, moduleHeading } from "../lib/modules.ts";
 import { CUT_100 } from "../lib/mzgkim-fixture.ts";
 import { PGE_GENITIVE } from "../lib/power-module.ts";
 import type { PlaceView } from "../lib/schedule.ts";
@@ -572,7 +572,7 @@ test("every subpage with no data now: its frame, then the hub's one line, nothin
     assert.match(
       html,
       new RegExp(
-        `<h1 class="govuk-heading-l"><span class="app-tile app-mod app-mod--${module.id}"><svg/></span>${module.pageTitle}</h1><p class="govuk-body"><a [^>]*>Zmień adres.*?</a></p></div><div class="app-mod app-mod--${module.id}"><p class="app-empty govuk-body">${line.replace(/\./g, "\\.")}</p></div></div></div>$`,
+        `<h1 class="govuk-heading-l"><span class="app-tile app-mod app-mod--${module.id}"><svg/></span>${moduleHeading(module, { place: ZUKI })}</h1><p class="govuk-body"><a [^>]*>Zmień adres.*?</a></p></div><div class="app-mod app-mod--${module.id}"><p class="app-empty govuk-body">${line.replace(/\./g, "\\.")}</p></div></div></div>$`,
       ),
       module.id,
     );
@@ -581,7 +581,7 @@ test("every subpage with no data now: its frame, then the hub's one line, nothin
 });
 
 // Every outages subpage's description (lib/outage-view.ts
-// outageDescription): its own pageTitle and the place, then whose dates
+// outageDescription): its own topic and the place, then whose dates
 // they are; /woda's from the place's sources (sourcesAt), in Intl's list.
 test("outage subpages: one description pattern, from the module's own title", () => {
   const places = [
@@ -598,7 +598,7 @@ test("outage subpages: one description pattern, from the module's own title", ()
       assert.ok(
         module
           .description(place)
-          .startsWith(`${module.pageTitle}: ${place.label}. `),
+          .startsWith(`${module.topic}: ${place.label}. `),
         `${module.id} ${place.label}`,
       );
   for (const place of places) {

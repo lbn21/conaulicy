@@ -8,9 +8,10 @@
 // "<H1> – conaulicy.pl", but a place's pages name its locality too:
 // the home page "<H1> <locality> – conaulicy.pl" (its locality a fixed
 // suffix in the title only, t396; any other route keeps the plain rule),
-// the address page "<H1>, <locality> – conaulicy.pl", a gmina-wide outage
-// page (/woda, /prad) "<H1> – <area> – conaulicy.pl",
-// every module's subpage "<H1> – <place>, <locality> – conaulicy.pl"
+// the address page and every module's subpage "<H1>, <locality> –
+// conaulicy.pl", a subpage's H1 ending in its place (" – <place>",
+// lib/modules.ts moduleHeading; a gmina-wide outage page's H1 names the
+// area, its title the plain rule)
 // ("Błąd: " first with an error summary). The share title is the same, and
 // the share name conaulicy.pl. The home page's Apple web-app tags (a
 // "default" status bar, never black-translucent) and the manifest's id,
@@ -57,8 +58,8 @@ export async function check(server, failures) {
     );
     const title = all(html, /<title>([^<]*)<\/title>/g).map(decode);
     const error = html.includes('class="govuk-error-summary"') ? "Błąd: " : "";
-    // A subpage: its h1, then its place (the breadcrumb before it), then
-    // the locality; the address page: its h1, then the locality.
+    // A subpage: its h1, ending in its place (the breadcrumb before it),
+    // then the locality; the address page: its h1, then the locality.
     const subpage = /^\/adres\/[^/]+\/(smieci|woda|prad)(?:\?|$)/.exec(
       path,
     )?.[1];
@@ -72,21 +73,14 @@ export async function check(server, failures) {
       : null;
     const hub = /^\/adres\/[^/?]+(?:\?|$)/.test(path) && status === 200;
     const home = path === "/";
-    // A gmina-wide outage page: its h1, then the area (lib/share-card.ts).
-    const gmina = GMINA.includes(path);
-    const prefix = subpage
-      ? `${error}${h1[0]} – ${place}, `
-      : home
-        ? `${error}${h1[0]} `
-        : gmina
-          ? `${error}${h1[0]} – `
-          : `${error}${h1[0]}, `;
+    const prefix = home ? `${error}${h1[0]} ` : `${error}${h1[0]}, `;
     const ok =
-      subpage || hub || home || gmina
+      (!subpage || h1[0]?.endsWith(` – ${place}`)) &&
+      (subpage || hub || home
         ? title[0]?.startsWith(prefix) &&
           title[0].endsWith(" – conaulicy.pl") &&
           title[0].length > prefix.length + " – conaulicy.pl".length
-        : title[0] === `${error}${h1[0]} – conaulicy.pl`;
+        : title[0] === `${error}${h1[0]} – conaulicy.pl`);
     if (h1.length !== 1 || !h1[0] || !ok) {
       failures.push(
         `${path}: title ${JSON.stringify(title)}, H1 ${JSON.stringify(h1)}`,

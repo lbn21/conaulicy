@@ -12,11 +12,11 @@ import {
   gminaWater,
   gminaWaterPage,
 } from "../lib/gmina-outages.ts";
-import { MODULES } from "../lib/modules.ts";
+import { MODULES, moduleHeading, moduleTitle } from "../lib/modules.ts";
 import type { OutagePage } from "../lib/outage-view.ts";
 import { ours, parseOutages } from "../lib/pge-feed.ts";
 import { derivedOurs } from "../lib/pge-fixture.ts";
-import { pageMetadata } from "../lib/share.ts";
+import { pageMetadata, SITE_NAME } from "../lib/share.ts";
 import {
   GMINA_OUTAGE_PAGES,
   GMINA_OUTAGE_PATH,
@@ -28,9 +28,11 @@ import {
   NOW,
   POST_39885,
   storedPost,
+  testPlace,
 } from "../lib/water-fixture.ts";
 import { ZUK_PLACES } from "../lib/zuk-places.generated.ts";
 import { GminaPage, gminaMetadata } from "./gmina-outages.tsx";
+import { Subpage } from "./module-page.tsx";
 
 // The gmina-wide outage pages (components/gmina-outages.tsx) as they
 // reach the browser, by structure, never their words: the site's one frame
@@ -158,15 +160,16 @@ for (const [name, make] of Object.entries(PAGES)) {
   });
 }
 
-test("metadata: its own canonical, OG and Twitter, the module's h1 in the title", () => {
+test("metadata: its own canonical, OG and Twitter, its h1 the title", () => {
   for (const { slug, path } of GMINA_OUTAGE_PAGES) {
     const meta = gminaMetadata(slug);
-    const { pageTitle } = MODULES[slug];
+    const module = MODULES[slug];
     assert.equal(meta.alternates?.canonical, path);
     const og = meta.openGraph as Record<string, unknown>;
     assert.equal(og.url, path);
     assert.equal(og.type, "website");
-    assert.ok(String(og.title).startsWith(`${pageTitle} – `));
+    assert.equal(meta.title, moduleHeading(module, "area"));
+    assert.equal(og.title, `${meta.title} – ${SITE_NAME}`);
     assert.equal(og.description, meta.description);
     assert.ok(Array.isArray(og.images) && og.images.length === 1);
     const twitter = meta.twitter as Record<string, unknown>;
@@ -175,7 +178,7 @@ test("metadata: its own canonical, OG and Twitter, the module's h1 in the title"
     // The shared base, as every page (lib/share.ts).
     const base = pageMetadata({ path, title: "x", description: "y" });
     assert.deepEqual(og.images, (base.openGraph as typeof og).images);
-    assert.ok(String(meta.description).includes(pageTitle));
+    assert.ok(String(meta.description).includes(module.topic));
     // Indexed in production by the layout: no robots of its own.
     assert.equal(meta.robots, undefined);
   }
@@ -227,7 +230,7 @@ test("the footer links both pages, each by its h1 (etl/sources.yaml)", () => {
   for (const { slug, path } of GMINA_OUTAGE_PAGES)
     assert.deepEqual(
       links.filter((link) => link.href === path).map((link) => link.text),
-      [MODULES[slug].pageTitle],
+      [moduleHeading(MODULES[slug], "area")],
     );
 });
 
@@ -236,8 +239,39 @@ test("/o-projekcie links both pages, each by its h1 as is", () => {
   for (const { slug } of GMINA_OUTAGE_PAGES)
     assert.ok(
       html.includes(
-        `<a class="govuk-link" href="${GMINA_OUTAGE_PATH[slug]}">${MODULES[slug].pageTitle}</a>`,
+        `<a class="govuk-link" href="${GMINA_OUTAGE_PATH[slug]}">${moduleHeading(MODULES[slug], "area")}</a>`,
       ),
       slug,
     );
+});
+
+// One module, two scopes (t444): the gmina-wide page and an address's
+// subpage never share an h1 or a title, for every module with both
+// (lib/modules.ts moduleHeading, moduleTitle), the h1 read from the
+// rendered pages.
+test("the gmina-wide page and an address's subpage: a different h1 and title", () => {
+  const h1 = (html: string) =>
+    /<h1\b[^>]*>(.*?)<\/h1>/.exec(html)?.[1].replace(/<[^>]+>/g, "") ?? "";
+  const places = [
+    testPlace(),
+    testPlace({ kind: "wies", name: "Basznia Dolna", label: "Basznia Dolna" }),
+  ];
+  for (const [name, make] of Object.entries(PAGES)) {
+    const [slug, page] = make();
+    const module = MODULES[slug];
+    const area = h1(render(slug, page));
+    assert.equal(area, moduleHeading(module, "area"), name);
+    const areaTitle = gminaMetadata(slug).title;
+    for (const place of places) {
+      const own = h1(
+        renderToStaticMarkup(
+          createElement(Subpage, { module, place, data: null }),
+        ),
+      );
+      assert.equal(own, moduleHeading(module, { place }));
+      assert.ok(own.includes(place.name), own);
+      assert.notEqual(own, area, name);
+      assert.notEqual(moduleTitle(module, { place }), areaTitle, name);
+    }
+  }
 });
