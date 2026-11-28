@@ -1,7 +1,7 @@
 import "server-only";
 import type { IconName } from "@/components/icon";
-import type { Cadence } from "@/lib/cadence";
-import { IMGW_PAGE, WEATHER_FRESH } from "@/lib/imgw-shown";
+import type { ModuleId } from "@/lib/address-routes";
+import { IMGW_PAGE } from "@/lib/imgw-shown";
 import type { LiveReads } from "@/lib/live-reads";
 import {
   counted,
@@ -37,31 +37,27 @@ const whereAction = (slug: GminaOutageSlug) => ({
 // could not be read now: the tile says so, muted.
 
 export type NowTileDef = {
-  id: string;
+  /** Its module (lib/modules.ts): its name and cadence in the panel's
+   * freshness line (liveSources), its sources' place in the source line. */
+  id: ModuleId;
   /** Its module's icon and colour (.app-mod--<icon>). */
   icon: IconName;
   label: string;
   /** Its sources, linked in the panel's source line; none: no single page
    * (the waste schedules, one per gmina). */
   sources: NowLink[];
-  /** Its name in the panel's freshness line; default: its label. */
-  freshName?: string;
   /** A link at the tile's foot, shown read or not: to a field on the page,
    * which it focuses (FieldLink), or to a page of the site (<Link>): never
    * off the site (t398). */
   action?: NowLink & { href: `#${string}` | `/${string}` };
-  /** How often its source is checked (lib/cadence.ts); null: never. */
-  cadence: Cadence | null;
   read(range: Window, reads: LiveReads): Promise<NowTileData | null>;
 };
 
 const pogoda: NowTileDef = {
   id: "pogoda",
-  cadence: "live",
   icon: "pogoda",
   label: "Pogoda",
   sources: [{ href: IMGW_PAGE, text: "IMGW" }],
-  freshName: WEATHER_FRESH,
   async read(_range, { imgw, now }) {
     const data = weather(await imgw(), now);
     if (!data?.read) return null;
@@ -88,7 +84,6 @@ const pogoda: NowTileDef = {
 
 const woda: NowTileDef = {
   id: "woda",
-  cadence: "water",
   icon: "woda",
   label: "Woda",
   // Every gmina's cuts: both sources (lib/water-sources.ts).
@@ -118,7 +113,6 @@ const woda: NowTileDef = {
 
 const prad: NowTileDef = {
   id: "prad",
-  cadence: "live",
   icon: "prad",
   label: "Prąd",
   sources: [{ href: PGE_PAGE, text: PGE_NAME }],
@@ -143,7 +137,6 @@ const prad: NowTileDef = {
 // count of pickups in the 7 days, and the way to the address's own dates.
 const smieci: NowTileDef = {
   id: "smieci",
-  cadence: null,
   icon: "smieci",
   label: "Śmieci",
   sources: [],

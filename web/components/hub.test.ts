@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mock, test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { MODULE_IDS } from "../lib/address-routes.ts";
 import {
   capitalised,
   dayLabel,
@@ -27,9 +28,12 @@ import {
 } from "../lib/water-fixture.ts";
 import { type Water, water } from "../lib/water-module.ts";
 import { type Weather, weather } from "../lib/weather-module.ts";
+import { windowOf } from "../lib/window.ts";
 import { zukView } from "../lib/zuk-data.ts";
 import { Hub } from "./hub.tsx";
 import { Subpage } from "./module-page.tsx";
+import { NowPanel } from "./now-panel.tsx";
+import { NOW_TILES } from "./now-tiles.ts";
 import { PageDay } from "./page-day.tsx";
 
 // The address page (components/hub.tsx Hub) as HubMain renders it, for the
@@ -704,4 +708,47 @@ test("one day, one reading: the hub and the waste subpage say a date the same wa
         dayParts("2026-10-27", today).day,
     ),
   );
+});
+
+/**
+ * The source lists of a page's text (tags stripped): the freshness line's
+ * names in order, its times dropped, and the cadence line as it reads.
+ */
+const sourceLists = (html: string) => {
+  const text = html.replace(/<[^>]+>/g, "\n").replaceAll("\u00a0", " ");
+  const fresh = /Bez zmian od: ([^\n]+)\./.exec(text)?.[1] ?? "";
+  return {
+    names: fresh
+      .split("; ")
+      .map((s) => s.replace(/ \d\d\.\d\d, \d\d:\d\d$/, "")),
+    cadence: /Sprawdzamy [^\n]+/.exec(text)?.[0] ?? "",
+  };
+};
+
+test("home and address page: the same live sources, in the same order, under the same names (t443)", () => {
+  const hub = sourceLists(page(VILLAGE, CUTS, WARNINGS));
+  // Every tile read, each live one with a change time.
+  const home = sourceLists(
+    renderToStaticMarkup(
+      createElement(NowPanel, {
+        data: {
+          range: windowOf("2026-10-25"),
+          reads: NOW_TILES.map(() => ({
+            value: "V",
+            note: "N",
+            empty: true,
+            changedAt: NOW.getTime(),
+          })),
+        },
+      }),
+    ),
+  );
+  // Each module's title, in the registry's order.
+  const live = MODULE_IDS.filter((id) => MODULES[id].cadence !== null).map(
+    (id) => MODULES[id].title,
+  );
+  assert.deepEqual(hub.names, live);
+  assert.deepEqual(home.names, hub.names);
+  assert.ok(hub.cadence.length > 0);
+  assert.equal(home.cadence, hub.cadence);
 });

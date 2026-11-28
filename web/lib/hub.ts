@@ -61,7 +61,7 @@ export type FreshSource = {
  * Under a freshness line: how often its sources are checked, from
  * vercel.json's schedules (lib/cadence.ts). One cadence: „Sprawdzamy co 15
  * minut.”; several, each with its sources: „Sprawdzamy co 15 minut:
- * pogoda, prąd; co 4 godziny: woda.”. The sources freshnessLine shows
+ * prąd, ostrzeżenia IMGW; co 4 godziny: woda.”. The sources freshnessLine shows
  * only; none: null.
  */
 export function cadenceLine(sources: FreshSource[]): string | null {
@@ -111,8 +111,8 @@ export function sourceLine(sources: Part[][]): Part[] {
  * cron only when its content changes), never when it was last checked, so
  * the line changes only when the page does. One unnamed source (a
  * subpage's): „Bez zmian od 13.11, 17:45.”; named ones (the address page,
- * the home panel), in the order given: „Bez zmian od: pogoda 13.11, 17:45;
- * woda 12.11, 08:00.”. A source with no changedAt is left out (the waste
+ * the home panel), in the order given (lib/modules.ts liveSources): „Bez
+ * zmian od: woda 12.11, 08:00; prąd 13.11, 17:45.”. A source with no changedAt is left out (the waste
  * schedule: its source line says it all); none left: null.
  */
 export function freshnessLine(sources: FreshSource[]): string | null {

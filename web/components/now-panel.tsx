@@ -3,10 +3,12 @@ import { FieldLink } from "@/components/field-link";
 import { Tile } from "@/components/icon";
 import { NOW_TILES, type NowTileDef } from "@/components/now-tiles";
 import { SourceNote } from "@/components/subpage-parts";
+import { MODULE_IDS } from "@/lib/address-routes";
 import { dayRange, todayInWarsaw } from "@/lib/dates";
 import { UNCHECKED } from "@/lib/hub";
 import type { LiveReads } from "@/lib/live-reads";
 import { LIST } from "@/lib/locale";
+import { liveSources } from "@/lib/modules";
 import type { NowTileData } from "@/lib/now-panel";
 import { type Window, windowOf } from "@/lib/window";
 
@@ -144,7 +146,11 @@ export async function nowData(live: LiveReads): Promise<NowData> {
 export function NowPanel({ data: { range, reads } }: { data: NowData }) {
   const tiles = NOW_TILES.map((def, i) => ({ def, data: reads[i] }));
   const read = tiles.filter((t) => t.data !== null);
-  const sources = read.flatMap(({ def }) => def.sources);
+  // The sources in the modules' order (MODULE_IDS), as the freshness line
+  // and the address page list them; the tiles keep their own (t443).
+  const sources = MODULE_IDS.flatMap(
+    (id) => read.find(({ def }) => def.id === id)?.def.sources ?? [],
+  );
   return (
     <section aria-labelledby="teraz" className="app-now">
       <Head dates={dayRange(range.from, range.to)} />
@@ -172,16 +178,10 @@ export function NowPanel({ data: { range, reads } }: { data: NowData }) {
             </>
           )
         }
-        fresh={read.flatMap(({ def, data }) =>
-          def.cadence === null
-            ? []
-            : [
-                {
-                  name: def.freshName ?? def.label.toLowerCase(),
-                  changedAt: data?.changedAt ?? null,
-                  cadence: def.cadence,
-                },
-              ],
+        fresh={liveSources(
+          Object.fromEntries(
+            read.map(({ def, data }) => [def.id, data?.changedAt ?? null]),
+          ),
         )}
       />
     </section>
