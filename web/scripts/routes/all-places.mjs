@@ -5,7 +5,9 @@
 // fixture's street in no zone) is a link like any other, no „(brak
 // danych)”; every id is
 // unique, and the town's heading and every village's line have their SIMC
-// ids; a village with streets is one link with its streets nested under it,
+// ids; every entry and its group (the town's heading or its village's line)
+// give the place's label, as search names it; a village with
+// streets is one link with its streets nested under it,
 // and the town is no place; and the route
 // loads no JS beyond what /dostepnosc, a page without client code, loads,
 // but at most one small chunk (its links are next/link, shared).
@@ -16,6 +18,8 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
+import { placeLabel } from "../../lib/places.ts";
+import { ZUK_PLACES } from "../../lib/zuk-places.generated.ts";
 import { searchIndexOf } from "../lib/server.mjs";
 
 const collator = new Intl.Collator("pl");
@@ -51,6 +55,30 @@ export async function check({ origin }, failures) {
     const count = counts.get(id) ?? 0;
     if (count !== 1) failures.push(`/ulice: ${id} (${label}) ${count}×`);
   }
+  // Every entry is the place's one label (lib/places.ts placeLabel) less
+  // what its group names: a street's group (the town's heading, by its
+  // SIMC id, or its village's line) and it give the label search shows.
+  const labelOf = new Map(places.map(([id, label]) => [id, label]));
+  const townId = main.match(/<h2 id="m-(\d+)"/)?.[1];
+  const townName = ZUK_PLACES.localities.find((l) => l.id === townId)?.name;
+  const within = new Map();
+  const town = main.slice(
+    main.indexOf('id="ulice-heading"'),
+    main.indexOf('id="wsie-heading"'),
+  );
+  for (const [, id] of town.matchAll(LINK))
+    within.set(decodeURIComponent(id), townName ?? null);
+  // A village's line: its link, then its streets' list.
+  const villageLine =
+    /<li id="m-[^"]+"><a class="govuk-link" href="\/adres\/[^"]+">([^<]+)<\/a><ul [^>]*>([\s\S]*?)<\/ul><\/li>/g;
+  for (const [, village, nested] of main.matchAll(villageLine))
+    for (const [, id] of nested.matchAll(LINK))
+      within.set(decodeURIComponent(id), village);
+  for (const { id, label } of links) {
+    const full = placeLabel(label, within.get(id) ?? null);
+    if (labelOf.has(id) && labelOf.get(id) !== full)
+      failures.push(`/ulice: ${id} „${full}”, search „${labelOf.get(id)}”`);
+  }
   const known = new Set(places.map(([id]) => id));
   // The town is no place: its streets are.
   if (known.has("0972447")) failures.push("index: Lubaczów is a place");
@@ -77,15 +105,15 @@ export async function check({ origin }, failures) {
   for (const [id, line] of [
     [
       "m-0606234",
-      `<a class="govuk-link" href="/adres/0606234">Lisie Jamy (gm. Lubaczów)${nested}0606234-`,
+      `<a class="govuk-link" href="/adres/0606234">${labelOf.get("0606234")}${nested}0606234-`,
     ],
     [
       "m-0606286",
-      `<a class="govuk-link" href="/adres/0606286">Młodów (gm. Lubaczów)${nested}0606286-`,
+      `<a class="govuk-link" href="/adres/0606286">${labelOf.get("0606286")}${nested}0606286-`,
     ],
     [
       "m-0606180",
-      `<a class="govuk-link" href="/adres/0606180">Krowica Sama (gm. Lubaczów)${nested}0606180-`,
+      `<a class="govuk-link" href="/adres/0606180">${labelOf.get("0606180")}${nested}0606180-`,
     ],
     ["m-0606010", '<a class="govuk-link" href="/adres/0606010">'],
     ["m-0606027", '<a class="govuk-link" href="/adres/0606027">'],
@@ -104,10 +132,6 @@ export async function check({ origin }, failures) {
     if (!ids.includes(id)) failures.push(`/ulice: no id ${id}`);
   }
 
-  const town = main.slice(
-    main.indexOf('id="ulice-heading"'),
-    main.indexOf('id="wsie-heading"'),
-  );
   const streets = [...town.matchAll(LINK)].map(([, , label]) => label);
   const letters = [...town.matchAll(LETTER)].map(([, letter]) => letter);
   if (streets.length === 0) failures.push("/ulice: no town streets");

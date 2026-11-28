@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { PageDay } from "@/components/page-day";
-import { AddressPage, placeCaption } from "@/components/place-page";
+import { AddressPage } from "@/components/place-page";
 import { subpage } from "@/lib/address-pages";
 import { unchecked } from "@/lib/hub";
 import { indexable } from "@/lib/indexing";
@@ -101,7 +101,7 @@ export function Subpage({
   return (
     <AddressPage
       place={place}
-      caption={placeCaption(place)}
+      caption={place.label}
       heading={moduleHeading(module, { place })}
       icon={module.id}
     >

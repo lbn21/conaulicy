@@ -24,6 +24,7 @@ const place = (overrides: Partial<PlaceView> = {}): PlaceView => ({
   kind: "ulica",
   name: "ul. Adama Asnyka",
   label: "ul. Adama Asnyka, Lubaczów",
+  title: "ul. Adama Asnyka, Lubaczów",
   area: "Lubaczów",
   group: "0972447",
   gmina: "Lubaczów (miasto)",

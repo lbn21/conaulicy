@@ -10,12 +10,7 @@ import {
   SourceInset,
 } from "@/components/subpage-parts";
 import { indexable } from "@/lib/indexing";
-import {
-  localityAnchor,
-  placePath,
-  scheduleName,
-  titleLabel,
-} from "@/lib/places";
+import { localityAnchor, placePath, scheduleName } from "@/lib/places";
 import type { PlaceView } from "@/lib/schedule";
 import {
   hasUpcoming,
@@ -79,7 +74,7 @@ export function placeMetadata(place: PlaceView): Metadata {
   return {
     ...pageMetadata({
       path: placePath(place.id),
-      title: titleLabel(place.label),
+      title: place.title,
       description: placeDescription(place),
     }),
     ...(!indexedPlace(place) && {
@@ -136,17 +131,12 @@ export function AddressPage({
   );
 }
 
-/** "Lubaczów, ul. Adama Asnyka"; a village alone: "Basznia Dolna". */
-export function placeCaption(place: PlaceView): string {
-  return place.kind === "ulica" ? `${place.area}, ${place.name}` : place.name;
-}
-
 /**
  * The address pages' breadcrumbs (components/breadcrumbs.tsx): the home
  * page, the locality (its line on /ulice: a street's locality, a village
  * part's village; else the villages' list), and on a module's subpage the
- * address page. A village names its gmina there, as the caption did, not
- * itself again.
+ * address page. A village names its gmina there (a hierarchy, not its
+ * label), not itself again.
  */
 export function PlaceBreadcrumbs({
   place,

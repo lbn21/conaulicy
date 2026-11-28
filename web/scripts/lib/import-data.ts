@@ -14,11 +14,7 @@ import type {
 import type { EventType } from "../../lib/data-model.ts";
 import { missingSource, type Sourced } from "../../lib/event-source.ts";
 import { normalize } from "../../lib/normalize.ts";
-import {
-  localitySearchLabel,
-  streetLabel,
-  terytName,
-} from "../../lib/places.ts";
+import { placeLabel, streetName, terytName } from "../../lib/places.ts";
 import { GMINA_SCHEDULE_PAGES } from "./gmina-pages.ts";
 import { type UlicRow, ulicName } from "./teryt.ts";
 
@@ -226,7 +222,6 @@ export function transform(
   approvals: Map<string, Approval> = new Map(),
 ): { rows: Rows; zoneHashes: Map<string, string>; warnings: string[] } {
   const warnings: string[] = [];
-  const gminaName = new Map(etl.gminy.map((g) => [g.id, g.name]));
   const localityName = new Map(etl.localities.map((l) => [l.id, l.name]));
   const zoneName = new Map(etl.zones.map((z) => [z.id, z.name]));
 
@@ -244,12 +239,10 @@ export function transform(
       retiredAt: null,
       replacedBy: null,
       search: normalize(
-        localitySearchLabel({
-          name: l.name,
-          kind: l.kind,
-          parent: l.parentId ? (localityName.get(l.parentId) ?? null) : null,
-          gmina: gminaName.get(l.gminaId) ?? "",
-        }),
+        placeLabel(
+          l.name,
+          l.parentId ? (localityName.get(l.parentId) ?? null) : null,
+        ),
       ),
     }));
 
@@ -296,11 +289,10 @@ export function transform(
       retiredAt: null,
       replacedBy: null,
       search: normalize(
-        streetLabel({
-          prefix: s.prefix,
-          name: etlStreetName(s),
-          locality: localityName.get(s.localityId) ?? "",
-        }),
+        placeLabel(
+          streetName(s.prefix, etlStreetName(s)),
+          localityName.get(s.localityId) ?? "",
+        ),
       ),
     })),
     zones: etl.zones.map((z) => ({ id: z.id, type: z.type, name: z.name })),

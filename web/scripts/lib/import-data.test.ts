@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { normalize } from "../../lib/normalize.ts";
+import { placeLabel } from "../../lib/places.ts";
 import {
   describeTarget,
   eventsSha256,
@@ -70,10 +72,14 @@ test("labels: village parts carry their village in search", () => {
   const { rows } = transform(etl, checked);
   const search = (id: string) =>
     rows.localities.find((l) => l.id === id)?.search;
-  assert.equal(search(FIXTURE_IDS.village), "dabrowa gm lubaczow");
+  // normalize(label): the place's one label (lib/places.ts placeLabel).
+  assert.equal(
+    search(FIXTURE_IDS.village),
+    normalize(placeLabel("Dąbrowa", null)),
+  );
   assert.equal(
     search(FIXTURE_IDS.villagePart),
-    "dabrowa basznia gorna gm lubaczow",
+    normalize(placeLabel("Dąbrowa", "Basznia Górna")),
   );
   assert.equal(
     rows.streets.find((s) => s.id === "0972447-90101")?.search,

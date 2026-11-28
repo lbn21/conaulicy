@@ -97,7 +97,7 @@ type Place = {
   type: string;
   /** Its type's word as search spells it ("osiedle"); "" for a locality. */
   typeWord: string;
-  /** A part of a village: "Kamienna (Opaka, gm. Lubaczów)". */
+  /** A part of a village: "Kamienna, Opaka". */
   part: boolean;
   /** How many places its town or village has (see identity). */
   size: number;
@@ -245,16 +245,11 @@ const PART = "czesc_wsi";
 
 /**
  * The town or village a place belongs to, by name as its label gives it
- * (lib/places.ts streetLabel, villageLabel): a street's locality, a
+ * (lib/places.ts placeLabel, its last part): a street's locality, a
  * village itself, a part's parent village.
  */
-function identity(label: string, type: string): string {
-  if (type === PART)
-    return label.slice(label.indexOf("(") + 1, label.indexOf(","));
-  if (!CECHA_WORDS[type]) {
-    return label.includes("(") ? label.slice(0, label.indexOf(" (")) : label;
-  }
-  return label.slice(label.lastIndexOf(",") + 2);
+function identity(label: string): string {
+  return label.split(", ").at(-1) ?? label;
 }
 
 // Fewer letters than this ("a", "as") are too little to pick one place by,
@@ -280,8 +275,8 @@ export type Matcher = (q: string, limit?: number) => Found;
  */
 export function matcher(index: SearchIndex): Matcher {
   const sizes = new Map<string, number>();
-  for (const [, label, type] of index) {
-    const town = identity(label, type);
+  for (const [, label] of index) {
+    const town = identity(label);
     sizes.set(town, (sizes.get(town) ?? 0) + 1);
   }
   const places: Place[] = index.map(([id, label, type]) => {
@@ -294,7 +289,7 @@ export function matcher(index: SearchIndex): Matcher {
       type,
       typeWord: word ? normalize(word) : "",
       part: type === PART,
-      size: sizes.get(identity(label, type)) ?? 0,
+      size: sizes.get(identity(label)) ?? 0,
     };
   });
   return (q, limit = SEARCH_LIMIT) => {

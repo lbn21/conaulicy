@@ -15,11 +15,11 @@ import {
   gminaShortName,
   hasZone,
   pickZone,
+  placeLabel,
   placeList,
-  streetLabel,
+  placeTitle,
   streetName,
   UNLISTED_PREFIXES,
-  villageLabel,
 } from "./places.ts";
 import { byLabel, type SearchHit, type SearchIndex } from "./search.ts";
 import { FRACTIONS } from "./waste-bin.ts";
@@ -30,6 +30,8 @@ export type Place = {
   kind: "ulica" | "wies";
   name: string;
   label: string;
+  /** Its pages' <title> place (lib/places.ts placeTitle). */
+  title: string;
   /** TERYT's: a street's CECHA, a village's kind (lib/search.ts SearchIndex). */
   type: string;
   area: string;
@@ -77,6 +79,8 @@ export type PlaceView = {
   kind: Place["kind"];
   name: string;
   label: string;
+  /** Its pages' <title> place (lib/places.ts placeTitle). */
+  title: string;
   area: string;
   /**
    * The SIMC of the /ulice line its locality crumb links to: a street's
@@ -137,11 +141,14 @@ const isListed = (street: { prefix: string }) =>
   !UNLISTED_PREFIXES.includes(street.prefix);
 
 export function streetPlace(row: StreetRow): Place {
+  const name = streetName(row.prefix, row.name);
+  const label = placeLabel(name, row.locality);
   return {
     id: row.id,
     kind: "ulica",
-    name: streetName(row.prefix, row.name),
-    label: streetLabel(row),
+    name,
+    label,
+    title: placeTitle(label, { kind: row.localityKind, gmina: row.gmina }),
     type: row.prefix,
     area: row.locality,
     group: row.localityId,
@@ -155,11 +162,13 @@ export function streetPlace(row: StreetRow): Place {
 
 export function villagePlace(row: VillageRow): Place {
   const gmina = gminaShortName(row.gmina);
+  const label = placeLabel(row.name, row.parent);
   return {
     id: row.id,
     kind: "wies",
     name: row.name,
-    label: villageLabel(row),
+    label,
+    title: placeTitle(label, row),
     type: row.kind,
     area: row.parent ? `${row.parent}, gmina ${gmina}` : `gmina ${gmina}`,
     group: row.parentLine ? row.parentId : null,
@@ -208,6 +217,7 @@ export function assemblePlaceView(
     kind: place.kind,
     name: place.name,
     label: place.label,
+    title: place.title,
     area: place.area,
     group: place.group,
     gmina: place.gmina,

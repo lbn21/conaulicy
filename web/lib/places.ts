@@ -10,37 +10,32 @@ export function gminaShortName(name: string): string {
 }
 
 /**
- * A village as a place. Village parts name their village, because some names
- * repeat in the gmina: "Dąbrowa (Basznia Górna, gm. Lubaczów)".
+ * A place's one label, everywhere the site names it (search, the subpages'
+ * caption, /ulice, the gmina-wide outages; titles through placeTitle): the
+ * most specific part first, then what holds it, comma-separated: a street,
+ * then its town or village, "ul. Rynek, Lubaczów"; a village part, then its
+ * village,
+ * "Smolińce, Lisie Jamy"; a village or the town alone, "Antoniki". No
+ * label names the gmina (the whole site is one); only a title adds it.
  */
-export function villageLabel(village: {
-  name: string;
-  parent: string | null;
-  gmina: string;
-}): string {
-  const gmina = `gm. ${gminaShortName(village.gmina)}`;
-  return village.parent
-    ? `${village.name} (${village.parent}, ${gmina})`
-    : `${village.name} (${gmina})`;
+export function placeLabel(name: string, within: string | null): string {
+  return [name, within].filter(Boolean).join(", ");
 }
 
 /**
- * A place in page titles, its locality always named, so that the same street
- * name in two places reads differently in search results: "ul. Leśna,
- * Lubaczów", "Antoniki, gm. Lubaczów", "Dąbrowa, Basznia Górna, gm. Lubaczów".
+ * A place in its pages' <title>: its label (placeLabel), then, outside the
+ * town, its gmina, so that a search result tells this Dąbrowa from every
+ * other: "Dąbrowa, gm. Lubaczów", "Smolińce, Lisie Jamy, gm. Lubaczów",
+ * "ul. Leśna, Basznia Dolna, gm. Lubaczów"; a town street as its label,
+ * "ul. Rynek, Lubaczów". From the locality's TERYT kind and gmina.
  */
-export function titleLabel(label: string): string {
-  return label.replace(/ \((.*)\)$/, ", $1");
-}
-
-/** What localities.search holds: the town itself, or the village label. */
-export function localitySearchLabel(locality: {
-  name: string;
-  kind: Locality["kind"];
-  parent: string | null;
-  gmina: string;
-}): string {
-  return locality.kind === "miasto" ? locality.name : villageLabel(locality);
+export function placeTitle(
+  label: string,
+  locality: { kind: Locality["kind"]; gmina: string },
+): string {
+  return locality.kind === "miasto"
+    ? label
+    : placeLabel(label, `gm. ${gminaShortName(locality.gmina)}`);
 }
 
 // Who publishes each gmina's schedule, in the genitive for "harmonogram …":
@@ -103,14 +98,6 @@ export function streetName(prefix: string, name: string): string {
   return word && name.toLowerCase().startsWith(`${word} `)
     ? name
     : `${prefix} ${name}`;
-}
-
-export function streetLabel(street: {
-  prefix: string;
-  name: string;
-  locality: string;
-}): string {
-  return `${streetName(street.prefix, street.name)}, ${street.locality}`;
 }
 
 /** A place's page. */
@@ -204,8 +191,10 @@ function letterOf(name: string): string {
 /**
  * The search index's places for /ulice, in Polish order (Ł after L, Ż at the
  * end): town streets by their own name, not the prefix; villages by name,
- * village streets under their village. Labels drop the town or village name
- * where the heading or the village already says it.
+ * village streets under their village. Each entry is its place's label
+ * (placeLabel) less what its group already names: a street under the town's
+ * heading or its village's line is placeLabel(street, null), its group plus
+ * it the label search shows; a village part keeps its village.
  */
 export function placeList(
   streets: Array<{
@@ -220,15 +209,15 @@ export function placeList(
     id: string;
     name: string;
     parent: string | null;
-    gmina: string;
   }>,
 ): PlaceList {
   const byName = <T extends { name: string; label: string }>(a: T, b: T) =>
     collator.compare(a.name, b.name) || collator.compare(a.label, b.label);
+  // Its locality is its group's: the town's heading, or its village's line.
   const listed = (s: (typeof streets)[number]) => ({
     id: s.id,
     name: s.name,
-    label: streetName(s.prefix, s.name),
+    label: placeLabel(streetName(s.prefix, s.name), null),
   });
 
   const town: PlaceList["town"] = [];
@@ -250,7 +239,7 @@ export function placeList(
     .map((v) => ({
       id: v.id,
       name: v.name,
-      label: villageLabel(v),
+      label: placeLabel(v.name, v.parent),
       streets: (villageStreets.get(v.id) ?? []).map(listed),
     }))
     .sort(byName);

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { streetLabel, villageLabel } from "./places.ts";
+import { placeLabel, streetName } from "./places.ts";
 import { matcher, type SearchIndex } from "./search.ts";
 import { HINT, HINT_EXAMPLES } from "./search-hint.ts";
 import { ZUK_PLACES } from "./zuk-places.generated.ts";
@@ -11,22 +11,12 @@ const names = new Map(ZUK_PLACES.localities.map((l) => [l.id, l.name]));
 const INDEX: SearchIndex = [
   ...ZUK_PLACES.streets.map((s): SearchIndex[number] => [
     s.id,
-    streetLabel({
-      prefix: s.cecha,
-      name: s.name,
-      locality: names.get(s.localityId) ?? "",
-    }),
+    placeLabel(streetName(s.cecha, s.name), names.get(s.localityId) ?? ""),
     s.cecha,
   ]),
   ...ZUK_PLACES.localities.map((l): SearchIndex[number] => [
     l.id,
-    l.kind === "miasto"
-      ? l.name
-      : villageLabel({
-          name: l.name,
-          parent: l.parentId ? (names.get(l.parentId) ?? null) : null,
-          gmina: "Lubaczów",
-        }),
+    placeLabel(l.name, l.parentId ? (names.get(l.parentId) ?? null) : null),
     l.kind,
   ]),
 ];
