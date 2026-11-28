@@ -10,15 +10,32 @@ export function gminaShortName(name: string): string {
 }
 
 /**
- * A place's one label, everywhere the site names it (search, titles, the
- * subpages' caption, /ulice, the gmina-wide outages): the most specific
- * part first, then what holds it, comma-separated: a street, then its town
- * or village, "ul. Rynek, Lubaczów"; a village part, then its village,
- * "Smolińce, Lisie Jamy"; a village or the town alone, "Antoniki". The
- * gmina is never named: the whole site is one.
+ * A place's one label, everywhere the site names it (search, the subpages'
+ * caption, /ulice, the gmina-wide outages; titles through placeTitle): the
+ * most specific part first, then what holds it, comma-separated: a street,
+ * then its town or village, "ul. Rynek, Lubaczów"; a village part, then its
+ * village,
+ * "Smolińce, Lisie Jamy"; a village or the town alone, "Antoniki". No
+ * label names the gmina (the whole site is one); only a title adds it.
  */
 export function placeLabel(name: string, within: string | null): string {
   return [name, within].filter(Boolean).join(", ");
+}
+
+/**
+ * A place in its pages' <title>: its label (placeLabel), then, outside the
+ * town, its gmina, so that a search result tells this Dąbrowa from every
+ * other: "Dąbrowa, gm. Lubaczów", "Smolińce, Lisie Jamy, gm. Lubaczów",
+ * "ul. Leśna, Basznia Dolna, gm. Lubaczów"; a town street as its label,
+ * "ul. Rynek, Lubaczów". From the locality's TERYT kind and gmina.
+ */
+export function placeTitle(
+  label: string,
+  locality: { kind: Locality["kind"]; gmina: string },
+): string {
+  return locality.kind === "miasto"
+    ? label
+    : placeLabel(label, `gm. ${gminaShortName(locality.gmina)}`);
 }
 
 // Who publishes each gmina's schedule, in the genitive for "harmonogram …":

@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  gminaShortName,
   hasZone,
   localityAnchor,
   pickZone,
   placeLabel,
   placeList,
+  placeTitle,
   scheduleName,
   streetName,
   terytName,
@@ -24,6 +26,26 @@ test("one label per place: the most specific part first, then what holds it", ()
   // No parentheses and no gmina: the whole site is one.
   for (const label of [street, villageStreet, village, part])
     assert.doesNotMatch(label, /[()]|\bgm\./, label);
+});
+
+test("a title adds the gmina outside the town, to the one label", () => {
+  const town = { kind: "miasto" as const, gmina: "Lubaczów (miasto)" };
+  const village = { kind: "wies" as const, gmina: "Lubaczów (gmina)" };
+  const part = { kind: "czesc_wsi" as const, gmina: "Lubaczów (gmina)" };
+  const gmina = `gm. ${gminaShortName(village.gmina)}`;
+  const street = placeLabel(streetName("ul.", "Rynek"), "Lubaczów");
+  const villageStreet = placeLabel(streetName("ul.", "Leśna"), "Basznia Dolna");
+  const dabrowa = placeLabel("Dąbrowa", null);
+  const smolince = placeLabel("Smolińce", "Lisie Jamy");
+  assert.equal(placeTitle(street, town), street);
+  assert.equal(
+    placeTitle(villageStreet, village),
+    placeLabel(villageStreet, gmina),
+  );
+  assert.equal(placeTitle(dabrowa, village), placeLabel(dabrowa, gmina));
+  assert.equal(placeTitle(smolince, part), placeLabel(smolince, gmina));
+  // A title names more than the place's name outside the town.
+  assert.ok(placeTitle(dabrowa, village).startsWith(`${dabrowa}, `));
 });
 
 test("street names do not repeat their prefix", () => {

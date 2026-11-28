@@ -12,6 +12,7 @@ import {
   MZGKIM_READINGS,
   realMzgkimPost,
 } from "./mzgkim-fixture.ts";
+import { placeTitle } from "./places.ts";
 import type { PlaceView } from "./schedule.ts";
 import { MZGKIM, type WaterSourceId } from "./water-sources.ts";
 import { type PostReading, readPost, type ZukPost } from "./zuk.ts";
@@ -96,6 +97,10 @@ export const sobieskiego = (): PlaceView =>
     id: "0606116-20431",
     name: "ul. Jana III Sobieskiego",
     label: "ul. Jana III Sobieskiego, Karolówka",
+    title: placeTitle("ul. Jana III Sobieskiego, Karolówka", {
+      kind: "wies",
+      gmina: "Lubaczów (gmina)",
+    }),
     area: "Karolówka",
     group: "0606116",
     gmina: "Lubaczów (gmina)",
@@ -109,6 +114,7 @@ export const testPlace = (overrides: Partial<PlaceView> = {}): PlaceView => ({
   kind: "ulica",
   name: "ul. Żuki",
   label: "ul. Żuki, Lubaczów",
+  title: "ul. Żuki, Lubaczów",
   area: "Lubaczów",
   group: "0972447",
   gmina: "Lubaczów (miasto)",

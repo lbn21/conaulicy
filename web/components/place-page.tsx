@@ -74,7 +74,7 @@ export function placeMetadata(place: PlaceView): Metadata {
   return {
     ...pageMetadata({
       path: placePath(place.id),
-      title: place.label,
+      title: place.title,
       description: placeDescription(place),
     }),
     ...(!indexedPlace(place) && {
