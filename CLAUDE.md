@@ -43,6 +43,7 @@ A free site for Lubaczów residents: type your street, see what is coming at you
 - **Prefetch:** Next.js's default for every `<Link>`: every page is static output, so a prefetch never runs a function (`docs/layout.md`, Navigation).
 - **Pixel perfect:** paddings, margins and icon/glyph placement are symmetric and equal wherever reasonably possible (site, PDF, OG images), measured from screenshots (DPR 2-4, ±0.5 px) with before/after numbers in every UI PR. Where GOV.UK is deliberately asymmetric, flag it (the footer keeps GOV.UK's spacing).
 - One thing per page: no second search box. „Zmień adres” (GOV.UK "Change" pattern) returns to the home page's search, empty, with no forced focus.
+- **Polish typography (t450):** no one-letter word („i”, „w”, „z”, ...) ends a line: the site's JSX runtime (`web/lib/jsx/`, `jsxImportSource`) ties it to the next word with U+00A0 in every text child (`tieOneLetterWords`, `web/lib/typography.ts`), as does the PDF; never by hand, never in attributes, metadata or search (`docs/layout.md`, Typography).
 - Copy is warm, plain, everyday Polish; follow the [GOV.UK style guide](https://www.gov.uk/guidance/style-guide/a-to-z) in spirit. No gesture-only interactions and no icons without labels.
 - No third-party requests (fonts, scripts, images).
 - **Layout:** every page follows one consistent layout; read [docs/layout.md](docs/layout.md) before any UI change and keep it up to date when a shared component changes.

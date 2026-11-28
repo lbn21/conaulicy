@@ -128,6 +128,10 @@ On purpose, so nobody "fixes" them:
 - The `/smieci` hero (`NextPickup`, `web/components/pickup-schedule.tsx`, `aria-hidden`, so visual only) has three tiers: the label (the day's relative word, „Pojutrze”, `dayWord`, else „Najbliższy odbiór”) as its h3's 19 bold, the day's number at 80 bold (GOV.UK's size for a large number, set bold as the panel title), and the month and weekday at 24 regular (`govuk-!-font-size-24 govuk-!-font-weight-regular`), all from `dayParts`; screen readers hear „Najbliższy odbiór.” and the day's line (`dayLine`).
 - `/woda`'s day sections are `govuk-heading-m`, GOV.UK's own size; so is a hub warning card's event (h2, as a section's), its band „Stopień N z 3” `govuk-body-s` bold.
 
+### One-letter words (t450)
+
+A one-letter word („a”, „i”, „o”, „u”, „w”, „z”, any case) never ends a line, at any width: the space after it is a non-breaking one (U+00A0), so it moves with the next word. One place does it for the whole site: the site's JSX runtime (`jsxImportSource` in `web/tsconfig.json`, `web/lib/jsx/`) passes every element's text children through `tieOneLetterWords` (`web/lib/typography.ts`, one Unicode regex), copy and data alike, on the server and in the browser, before React renders them; adjacent text children count as one text (`z{" "}<a>`). Attributes, URLs, `<script>`/`<style>` (JSON-LD), the metadata (`<title>`, `<meta>`, Next.js's own) and what search matches keep plain spaces. The PDF's wrapped text goes through the same helper. No `&nbsp;` by hand, no CSS for it, no per-page rule; a one-letter word at the end of its own element („<b>w</b> domu”) is out of reach, so write the copy so it is not. Checked at 360 px on the key pages (`web/scripts/routes/orphans.mjs`, the routes check).
+
 ## Indexing
 
 - Indexed, and in the sitemap (`web/app/sitemap.ts`): the static pages, the gmina-wide `/woda` and `/prad` (`GMINA_OUTAGE_PAGES`; mostly „none”, still a true, sourced, fresh answer), and for each place with data its hub and `/smieci`. No structured data on them: no schema.org type fits an outage honestly.
