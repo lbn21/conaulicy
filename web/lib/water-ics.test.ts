@@ -136,7 +136,7 @@ test("across the change to winter time: wall clock kept, alarm in CEST", () => {
   assert.ok(all.includes("RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU"));
   assert.ok(
     all.includes(
-      `DESCRIPTION:Jutro przerwa w dostawie wody\\, 22:00 – niedziela\\, 25 października\\, 4:00.\\n${CHECK}`,
+      `DESCRIPTION:Jutro przerwa w dostawie wody\\, 22:00 – 25 października\\, 4:00.\\n${CHECK}`,
     ),
   );
 });

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { CADENCES } from "./cadence.ts";
-import { cadenceLine, freshnessLine, shortDayTime, sourceLine } from "./hub.ts";
+import { shortDayTime } from "./dates.ts";
+import { cadenceLine, freshnessLine, sourceLine } from "./hub.ts";
 
 test("change time: DD.MM, HH:MM in Warsaw, over midnight and DST", () => {
   // 22:30 UTC on 31 August is already 1 September in Warsaw.

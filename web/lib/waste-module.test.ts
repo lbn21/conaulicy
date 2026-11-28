@@ -50,7 +50,7 @@ const place = (overrides: Partial<PlaceView> = {}): PlaceView => ({
 test("the section: the next pickup on or after today, absolute, its bins", () => {
   assert.deepEqual(wasteStatus(place()), [
     [
-      [{ day: "2026-10-28", text: "środa, 28 października" }],
+      [{ day: "2026-10-28" }],
       ["Tego dnia odbiorą:"],
       [{ bins: [pickup("Zmieszane", "06:00"), pickup("Bio")] }],
     ],
@@ -110,7 +110,7 @@ test("the timeline: every pickup from today on, its bins, in running text", () =
       from: null,
       to: null,
       about: false,
-      until: "czwartku 29 października",
+      until: "29 października",
     },
     bins: "wszystkie pojemniki",
     pickups: [pickup("Zmieszane", "06:00"), pickup("Bio")],
@@ -128,7 +128,7 @@ test("no put-out line without a time, unverified too", () => {
   });
   assert.deepEqual(wasteStatus(unverified), [
     [
-      [{ day: "2026-10-27", text: "wtorek, 27 października" }],
+      [{ day: "2026-10-27" }],
       ["Tego dnia odbiorą:"],
       [{ bins: [pickup("Szkło")] }],
     ],

@@ -4,22 +4,11 @@ import { Fragment } from "react";
 import { DayWord } from "@/components/day-word";
 import { usePageDay } from "@/components/page-day";
 import { Bins } from "@/components/waste-bins";
-import { absoluteDay, dayFace } from "@/lib/dates";
+import { capitalised, dayLine, dayParts, dayWord } from "@/lib/dates";
 import type { PickupDay } from "@/lib/schedule";
 import { NO_MORE_DATES, putOutNote } from "@/lib/schedule-notes";
 
 const HERO_COUNT = 3;
-
-// A day as its date, absolute, with its weekday; „dziś, ” or „jutro, ”
-// before it (components/day-word.tsx).
-function SpokenDay({ iso }: { iso: string }) {
-  return (
-    <>
-      <DayWord day={iso} form="word" />
-      {absoluteDay(iso)}
-    </>
-  );
-}
 
 function PutOutBy({ day }: { day: PickupDay }) {
   const putOutBy = day.pickups.find((p) => p.putOutBy)?.putOutBy;
@@ -36,23 +25,26 @@ function PutOutBy({ day }: { day: PickupDay }) {
  * odbiór:" and the date in words; the big figures are for the eye only.
  */
 function NextPickup({ day }: { day: PickupDay }) {
-  const face = dayFace(day.date);
+  const today = usePageDay();
+  const face = dayParts(day.date, today);
+  const word = dayWord(day.date, today);
   return (
     <div className="app-card app-card--accent">
       <h3 className="govuk-heading-s govuk-!-margin-bottom-3">
         <time dateTime={day.date}>
           <span className="govuk-visually-hidden">
-            Najbliższy odbiór: <SpokenDay iso={day.date} />
+            {`Najbliższy odbiór. ${dayLine(day.date, today)}`}
           </span>
           <span aria-hidden="true">
             <span className="govuk-!-display-block">
-              <DayWord day={day.date} form="label" text="Najbliższy odbiór" />
+              {word ? capitalised(word) : "Najbliższy odbiór"}
             </span>
             <span className="govuk-!-display-block govuk-!-font-size-80">
               {face.day}
             </span>
             <span className="govuk-!-display-block govuk-!-font-size-24 govuk-!-font-weight-regular">
-              {face.month}, {face.weekday}
+              {face.month}
+              {face.year && ` ${face.year}`}, {face.weekday}
             </span>
           </span>
         </time>
@@ -84,7 +76,7 @@ function DayList({
       )}
       <h3 className="govuk-heading-s govuk-!-margin-bottom-2">
         <time dateTime={day.date}>
-          <SpokenDay iso={day.date} />
+          <DayWord day={day.date} form="line" />
         </time>
       </h3>
       <Bins pickups={day.pickups} size="medium" />

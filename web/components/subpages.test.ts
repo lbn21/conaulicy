@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mock, test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { todayInWarsaw } from "../lib/dates.ts";
+import { dayLine, todayInWarsaw } from "../lib/dates.ts";
 import { unchecked } from "../lib/hub.ts";
 import { LIST } from "../lib/locale.ts";
 import { findSubpage, MODULES } from "../lib/modules.ts";
@@ -187,7 +187,7 @@ test("/woda: the AI note in a warning text, the source in an inset", () => {
   // The source: the cut's post, linked, then when we checked.
   assert.match(
     html,
-    /<div class="govuk-inset-text"><p class="govuk-body-s app-quiet govuk-!-margin-bottom-2">[^<]*<a href="https:\/\/www\.gminalubaczow\.pl\/[^"]+" class="govuk-link">[^<]*23 października 2026<\/a>[^<]+<\/p><p class="govuk-body-s app-quiet govuk-!-margin-bottom-2">[^<]*\d\d\.\d\d,\u00a0\d\d:\d\d[^<]*<\/p><p class="govuk-body-s app-quiet">[^<]+<\/p><\/div>/,
+    /<div class="govuk-inset-text"><p class="govuk-body-s app-quiet govuk-!-margin-bottom-2">[^<]*<a href="https:\/\/www\.gminalubaczow\.pl\/[^"]+" class="govuk-link">[^<]*23 października<\/a>[^<]+<\/p><p class="govuk-body-s app-quiet govuk-!-margin-bottom-2">[^<]*\d\d\.\d\d,\u00a0\d\d:\d\d[^<]*<\/p><p class="govuk-body-s app-quiet">[^<]+<\/p><\/div>/,
   );
   // A town street: the cut's own post is its only source, never MZGKiM's.
   assert.doesNotMatch(html, /mzgkim\.lubaczow\.pl/);
@@ -388,7 +388,7 @@ test("village: the hub's water in every state, /woda never MZGKiM", () => {
         [
           {
             href: "https://www.gminalubaczow.pl/2026/10/23/przerwy-w-dostawie-wody-26-29-10-2026/",
-            text: "komunikat gminy z 23 października 2026",
+            text: "komunikat gminy z 23 października",
           },
         ],
       ],
@@ -460,7 +460,7 @@ test("town /woda, an MZGKiM cut: the same page, its post the source", () => {
   );
   assert.match(
     html,
-    /<div class="govuk-inset-text"><p class="govuk-body-s app-quiet govuk-!-margin-bottom-2">[^<]*<a href="https:\/\/mzgkim\.lubaczow\.pl\/przerwa-w-dostawie-wody-100\/" class="govuk-link">[^<]*2 października 2026<\/a>[^<]+<\/p><p class="govuk-body-s app-quiet govuk-!-margin-bottom-2">[^<]*\d\d\.\d\d,\u00a0\d\d:\d\d[^<]*<\/p><p class="govuk-body-s app-quiet">[^<]+<\/p><\/div>/,
+    /<div class="govuk-inset-text"><p class="govuk-body-s app-quiet govuk-!-margin-bottom-2">[^<]*<a href="https:\/\/mzgkim\.lubaczow\.pl\/przerwa-w-dostawie-wody-100\/" class="govuk-link">[^<]*2 października<\/a>[^<]+<\/p><p class="govuk-body-s app-quiet govuk-!-margin-bottom-2">[^<]*\d\d\.\d\d,\u00a0\d\d:\d\d[^<]*<\/p><p class="govuk-body-s app-quiet">[^<]+<\/p><\/div>/,
   );
   // Its cut shown here: its area off our list is not linked again.
   assert.doesNotMatch(html, /id="inne-komunikaty"/);
@@ -489,10 +489,10 @@ test("/smieci: after the last date, the next year's line", () => {
   );
 });
 
-test("/woda day headings: the date, absolute, its „Dziś: ” the server's day's, in the HTML", () => {
+test("/woda day headings: the date, absolute, its relative word the server's day's, in the HTML", () => {
   // No skeleton: the word comes with the page, for the read's Warsaw day
-  // (components/day-word.tsx; the words themselves: lib/upcoming.test.ts
-  // dayLead).
+  // (components/day-word.tsx; the words themselves: lib/dates.test.ts
+  // dayLine).
   const heading = (at: string) => {
     mock.timers.enable({ apis: ["Date"], now: new Date(at) });
     try {
@@ -503,15 +503,13 @@ test("/woda day headings: the date, absolute, its „Dziś: ” the server's day
       mock.timers.reset();
     }
   };
-  assert.equal(
-    heading("2026-10-27T05:00:00Z"),
-    "Dziś: wtorek, 27 października",
-  );
-  assert.equal(
-    heading("2026-10-26T22:59:00Z"),
-    "Jutro: wtorek, 27 października",
-  );
-  assert.equal(heading("2026-10-19T12:00:00Z"), "Wtorek, 27 października");
+  // 6:00 on the day, 23:59 the night before, 8 days before.
+  for (const [at, today] of [
+    ["2026-10-27T05:00:00Z", "2026-10-27"],
+    ["2026-10-26T22:59:00Z", "2026-10-26"],
+    ["2026-10-19T12:00:00Z", "2026-10-19"],
+  ])
+    assert.equal(heading(at), dayLine("2026-10-27", today));
   // No cut: no day heading, the page as before.
   mock.timers.enable({ apis: ["Date"], now: NOW });
   try {

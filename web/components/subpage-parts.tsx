@@ -204,7 +204,7 @@ export function SourceInset({
   const line = sourceLine(sources);
   return (
     <SourceNote
-      source={line.length > 0 && <Parts parts={line} lead={false} />}
+      source={line.length > 0 && <Parts parts={line} />}
       fresh={cadence === null ? [] : [{ name: null, changedAt, cadence }]}
     />
   );

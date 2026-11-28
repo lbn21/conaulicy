@@ -17,7 +17,7 @@ import { GMINA_OUTAGE_PATH } from "@/lib/static-pages";
 // /prad (lib/gmina-outages.ts), with no component imported, as
 // lib/data-pages.ts. Each reads the dataset (the places' links depend on
 // the place set this deployment built) and its live source, and keeps only
-// what it renders: the Warsaw day („Dziś”, „Jutro”), the ids it links and
+// what it renders: the Warsaw day (its relative words), the ids it links and
 // the outages, no check time, so a check that changes nothing changes no
 // digest (lib/page-refresh.ts). The registry of every page: lib/pages.ts.
 

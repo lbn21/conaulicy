@@ -18,7 +18,7 @@ export type Span = {
   to: string | null;
   /** The end is the source's estimate: „ok. 16:00”. */
   about: boolean;
-  /** The end's day after „do”: "soboty 31 października". */
+  /** The end's day inside a sentence, after „do”: "31 października". */
   until: string;
 };
 

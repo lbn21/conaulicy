@@ -4,7 +4,6 @@
 // page's notices when there are no dates to show (lib/modules.ts); its
 // timeline items are lib/waste-upcoming.ts's.
 import type { Pickup, PickupDay, PlaceView, SourceView } from "@/lib/schedule";
-import { absoluteDay } from "./dates.ts";
 import { hasSource } from "./event-source.ts";
 import type { Group, Part } from "./hub.ts";
 import { placePath, scheduleName, scheduleOwner } from "./places.ts";
@@ -76,7 +75,7 @@ export const allBins = (place: PlaceView, day: PickupDay) =>
 
 /**
  * The section's lines, always some: the next pickup's day (absolute, its
- * „Dziś” or „Za 5 dni” put by DayWord; the day as of the render),
+ * „Dzisiaj: ” or „Za 5 dni: ” put by DayWord (lib/dates.ts dayLine); the day as of the render),
  * what goes that day („wszystkie pojemniki” when
  * it is every fraction the place has, more than one) and when to put them
  * out; or why there are no dates.
@@ -106,7 +105,7 @@ export function wasteStatus(place: PlaceView): Group[] {
   const all = allBins(place, next);
   const groups: Group[] = [
     [
-      [{ day: next.date, text: absoluteDay(next.date) }],
+      [{ day: next.date }],
       [`Tego dnia odbiorą${all ? " wszystkie pojemniki" : ""}:`],
       [{ bins: next.pickups }],
     ],

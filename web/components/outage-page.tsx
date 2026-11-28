@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Badge } from "@/components/badge";
+import { DayWord } from "@/components/day-word";
 import { Parts } from "@/components/parts";
 import { TimeChips } from "@/components/rows/outage";
 import {
@@ -7,7 +8,6 @@ import {
   CalendarBlock,
   SourceInset,
 } from "@/components/subpage-parts";
-import { absoluteDay } from "@/lib/dates";
 import type { Part } from "@/lib/hub";
 import type { OutagePage } from "@/lib/outage-view";
 
@@ -19,7 +19,7 @@ import type { OutagePage } from "@/lib/outage-view";
 // then other notices as links, the read-by-a-program note, and the source
 // with the check time. Read per request with the whole page
 // (components/module-page.tsx subpageData). Dates are absolute; a day's
-// „Dziś” or „Jutro” comes with them (components/day-word.tsx). Each
+// relative word comes with them (components/day-word.tsx). Each
 // module fills lib/outage-view.ts OutagePage from its own data.
 
 /**
@@ -38,14 +38,14 @@ const textOf = (parts: Part[]) =>
 
 /** A row's value: its parts, folded when long (FOLD). */
 function Value({ parts }: { parts: Part[] }) {
-  if (textOf(parts).length <= FOLD) return <Parts parts={parts} lead={false} />;
+  if (textOf(parts).length <= FOLD) return <Parts parts={parts} />;
   return (
     <details className="govuk-details govuk-!-margin-bottom-0">
       <summary className="govuk-details__summary">
         <span className="govuk-details__summary-text">Pokaż całą listę</span>
       </summary>
       <div className="govuk-details__text">
-        <Parts parts={parts} lead={false} />
+        <Parts parts={parts} />
       </div>
     </details>
   );
@@ -56,18 +56,18 @@ export function OutageDetails({ page }: { page: OutagePage }) {
     <>
       {page.note && (
         <div className="govuk-inset-text">
-          <Parts parts={page.note} lead={false} />
+          <Parts parts={page.note} />
         </div>
       )}
       {page.empty ? (
         <p className="app-empty govuk-body">
-          <Parts parts={page.empty} lead={false} />
+          <Parts parts={page.empty} />
         </p>
       ) : (
         page.days.map(({ date, blocks }) => (
           <section key={date} aria-labelledby={`dzien-${date}`}>
             <h2 id={`dzien-${date}`} className="govuk-heading-m">
-              <Parts parts={[{ day: date, text: absoluteDay(date) }]} lead />
+              <DayWord day={date} form="line" />
             </h2>
             {/* A card per outage (site.scss .app-card), its rows a
               summary list: badges, a chip per window of hours. */}
@@ -104,7 +104,7 @@ export function OutageDetails({ page }: { page: OutagePage }) {
           </h2>
           {page.others.map(({ key, parts }) => (
             <p key={key} className="govuk-body">
-              <Parts parts={parts} lead={false} />
+              <Parts parts={parts} />
             </p>
           ))}
         </section>

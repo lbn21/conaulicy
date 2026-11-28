@@ -24,8 +24,7 @@
 // unavailable (none): the texts say which, naming the sources only when
 // not all of an address's sources are in that state.
 import type { PlaceView } from "@/lib/schedule";
-import { longDate } from "./date-labels.ts";
-import { absoluteDay, warsawToIso } from "./dates.ts";
+import { dayLabel, warsawToIso } from "./dates.ts";
 import type { Disruption, Notice } from "./disruptions.ts";
 import { hasSource } from "./event-source.ts";
 import {
@@ -310,7 +309,7 @@ export function waterPath(place: Pick<PlaceView, "id">): string {
 /** "08:00:00" of a wall time as "8:00". */
 const clock = (wall: string) => wall.slice(11, 16).replace(/^0/, "");
 
-/** "8:00–16:00", "od 8:00", "22:00 – wtorek, 27 października, 4:00"; or null. */
+/** "8:00–16:00", "od 8:00", "22:00 – 27 października, 4:00"; or null. */
 export function hours(cut: Disruption): string | null {
   const { start, end } = cut;
   const about = cut.endEstimated ? "ok. " : "";
@@ -319,7 +318,7 @@ export function hours(cut: Disruption): string | null {
   const until =
     endDay === cut.date
       ? `${about}${clock(end)}`
-      : `${absoluteDay(endDay)}, ${about}${clock(end)}`;
+      : `${dayLabel(endDay, null, { weekday: false })}, ${about}${clock(end)}`;
   if (!start) return `do ${until}`;
   return endDay === cut.date
     ? `${clock(start)}–${until}`
@@ -679,11 +678,11 @@ export function waterNone(data: Water): string {
   return NO_CUTS.toLowerCase();
 }
 
-/** The post itself, after „Źródło: ”: "komunikat gminy z 23 października 2026". */
+/** The post itself, after „Źródło: ”: "komunikat gminy z 23 października". */
 function postLink(item: Posted) {
   return {
     href: item.source.url,
-    text: `komunikat ${sourceOf(item.uid).of} z ${longDate(item.publishedAt.slice(0, 10))}`,
+    text: `komunikat ${sourceOf(item.uid).of} z ${dayLabel(item.publishedAt.slice(0, 10), null, { weekday: false })}`,
   };
 }
 

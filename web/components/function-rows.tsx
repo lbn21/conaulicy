@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Tile } from "@/components/icon";
-import { absoluteDay, capitalised, dayWithYear } from "@/lib/dates";
+import { dayLabel, dayLine } from "@/lib/dates";
 import { MODULES, type Module } from "@/lib/modules";
 import { placePath } from "@/lib/places";
 import type { PlaceView } from "@/lib/schedule";
@@ -9,7 +9,8 @@ import type { Entry } from "@/lib/timeline";
 // A timeline card's rows: GOV.UK's summary list, a row per
 // group of entries (rowGroups), its key the module's icon on its colour's
 // tile and its row label, its value the module's Row (or, in „Później”,
-// the date alone, with its year), its action „Szczegóły” to the module's
+// the date alone, as every line that starts with a day: lib/dates.ts
+// dayLine), its action „Szczegóły” to the module's
 // subpage, with a visually hidden suffix saying which (GOV.UK's „Change”
 // links). The rows own no markup or links of their own.
 
@@ -57,7 +58,7 @@ export function FunctionRows({
       {groups.map((group, i) => {
         const { item } = group[0];
         const module: Module<unknown> = MODULES[item.module];
-        const date = absoluteDay(item.span.day);
+        const date = dayLabel(item.span.day, place.today);
         return (
           <div
             // A fixed order (lib/timeline.ts), never reordered.
@@ -80,7 +81,7 @@ export function FunctionRows({
             </dt>
             <dd className="govuk-summary-list__value">
               {dateOnly ? (
-                capitalised(dayWithYear(item.span.day))
+                dayLine(item.span.day, place.today)
               ) : (
                 <module.Row entries={group} />
               )}
