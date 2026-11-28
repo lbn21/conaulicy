@@ -60,8 +60,8 @@ const PAGES = 2;
 // Every address the CI fixture has, from the dataset the built site shows
 // (lib/dataset-fixture.ts, the rows scripts/ci-fixture.ts writes; CI's
 // build has no snapshot), never a list of ours: each waste zone's members
-// and each zone's window months with dates; a zone with none left (an ended
-// schedule) is a 404 too.
+// and each zone's window months with dates from today on; a zone with none
+// left (an ended schedule) is a 404 too.
 function fixtureCases() {
   const today = todayInWarsaw();
   const ds = fixtureDataset(today);
@@ -97,7 +97,14 @@ function fixtureCases() {
     ),
   ].map(([zone_id, events]) => ({
     zone_id,
-    months: [...new Set(events.map((e) => e.start.slice(0, 7)))],
+    // Months with dates from today on, as the PDF draws them (the route's
+    // place view keeps only those: lib/dataset-views.ts zoneEvents): late
+    // in a month whose last pickup is past, that month has no table.
+    months: [
+      ...new Set(
+        events.filter((e) => e.start >= today).map((e) => e.start.slice(0, 7)),
+      ),
+    ],
     last: events
       .map((e) => e.start)
       .sort()
