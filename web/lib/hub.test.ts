@@ -11,6 +11,7 @@ import {
   noneAnnounced,
   noneOf,
   nothingHappens,
+  pluralWord,
   sourceLine,
   WHERE,
 } from "./hub.ts";
@@ -109,8 +110,8 @@ test("cadence line: how often the shown sources are checked", () => {
 
 test("empty states (t445): one pattern per meaning, every module's", () => {
   for (const id of MODULE_IDS) {
-    // „brak” takes the form Intl selects for 0: counted(0) is that word.
-    assert.equal(noneOf(id), `brak ${counted(0, ITEMS[id]).slice(2)}`, id);
+    // „brak” takes the form Intl selects for 0, through the one path.
+    assert.equal(noneOf(id), `brak ${pluralWord(ITEMS[id], 0)}`, id);
     assert.equal(noneOf(id, "W"), `${noneOf(id)} W`, id);
     for (const where of Object.keys(WHERE) as EmptyWhere[])
       assert.ok(noneAnnounced(id, where).endsWith(` ${WHERE[where]}`), id);
@@ -121,6 +122,23 @@ test("empty states (t445): one pattern per meaning, every module's", () => {
   const stem = spans[0].split(" ").slice(0, 4).join(" ");
   for (const s of spans) assert.ok(s.startsWith(stem) && s.endsWith("."));
   assert.ok(spans[2].includes(WHERE.address));
+});
+
+test("one plural path: Intl.PluralRules picks the form, 0 included", () => {
+  const forms = { one: "a", few: "b", many: "c" };
+  const rules = new Intl.PluralRules("pl");
+  for (const n of [0, 1, 2, 4, 5, 12, 21, 22, 25, 112]) {
+    const category = rules.select(n);
+    assert.equal(
+      pluralWord(forms, n),
+      category === "one" ? "a" : category === "few" ? "b" : "c",
+      String(n),
+    );
+  }
+  // 0 is Intl's „many”: the none's noun is the count of 5's.
+  assert.equal(rules.select(0), "many");
+  for (const id of MODULE_IDS)
+    assert.equal(pluralWord(ITEMS[id], 0), pluralWord(ITEMS[id], 5), id);
 });
 
 test("a count tile's value (t445): Intl's form, else its module's none", () => {

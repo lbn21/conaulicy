@@ -14,6 +14,7 @@ import {
   warsawDay,
   warsawToIso,
 } from "./dates.ts";
+import { LOCALE } from "./locale.ts";
 import type { Span } from "./upcoming.ts";
 
 export { capitalised };
@@ -103,17 +104,33 @@ export const unchecked = (module: { subject: string }) =>
 // Phrases are lowercase (capitalised at a line's start, lib/dates.ts);
 // the last is a sentence. Never a check that failed: that is UNCHECKED.
 
+/** A noun's forms by Intl.PluralRules' Polish categories. */
+export type Forms = { one: string; few: string; many: string };
+
+const plurals = new Intl.PluralRules(LOCALE);
+
 /**
- * A module's items, in Intl.PluralRules' Polish categories (one, few,
- * many), for counts (lib/now-panel.ts counted) and for none („brak”
- * takes the many form, as Intl selects for 0).
+ * The form of `forms` Intl selects for `n` (the site's one plural path):
+ * „przerwa” (1), „przerwy” (2), „przerw” (0, 5); „other” (a fraction,
+ * never a count here) takes many.
  */
-export const ITEMS: Record<ModuleId, [string, string, string]> = {
-  smieci: ["odbiór", "odbiory", "odbiorów"],
-  woda: ["przerwa", "przerwy", "przerw"],
-  prad: ["przerwa", "przerwy", "przerw"],
-  pogoda: ["ostrzeżenie", "ostrzeżenia", "ostrzeżeń"],
+export function pluralWord(forms: Forms, n: number): string {
+  const category = plurals.select(n);
+  return category === "one" || category === "few"
+    ? forms[category]
+    : forms.many;
+}
+
+/** A module's items: its counts (lib/now-panel.ts counted) and its none. */
+export const ITEMS: Record<ModuleId, Forms> = {
+  smieci: { one: "odbiór", few: "odbiory", many: "odbiorów" },
+  woda: { one: "przerwa", few: "przerwy", many: "przerw" },
+  prad: { one: "przerwa", few: "przerwy", many: "przerw" },
+  pogoda: { one: "ostrzeżenie", few: "ostrzeżenia", many: "ostrzeżeń" },
 };
+
+/** „brak” and the form Intl selects for 0: „brak przerw”. */
+const none = (id: ModuleId) => `brak ${pluralWord(ITEMS[id], 0)}`;
 
 /** Where an empty state is about: the address, or the area (lib/modules.ts Scope). */
 export const WHERE = {
@@ -124,11 +141,11 @@ export type EmptyWhere = keyof typeof WHERE;
 
 /** A module with nothing in a span: „brak przerw”, „brak odbiorów w ciągu 7 dni”. */
 export const noneOf = (id: ModuleId, when?: string) =>
-  `brak ${ITEMS[id][2]}${when ? ` ${when}` : ""}`;
+  `${none(id)}${when ? ` ${when}` : ""}`;
 
 /** A module with nothing announced `where`: „brak zapowiedzianych przerw pod tym adresem”. */
 export const noneAnnounced = (id: ModuleId, where: EmptyWhere) =>
-  `brak zapowiedzianych ${ITEMS[id][2]} ${WHERE[where]}`;
+  `brak zapowiedzianych ${pluralWord(ITEMS[id], 0)} ${WHERE[where]}`;
 
 /** The timeline's spans with nothing: a day, a run of days, the address. */
 const NOTHING_IN = {

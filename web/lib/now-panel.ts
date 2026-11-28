@@ -8,9 +8,8 @@
 import type { ModuleId } from "./address-routes.ts";
 import type { Disruption } from "./disruptions.ts";
 import { hasSource } from "./event-source.ts";
-import { capitalised, ITEMS, noneOf } from "./hub.ts";
+import { capitalised, type Forms, ITEMS, noneOf, pluralWord } from "./hub.ts";
 import type { ShownWarning } from "./imgw-shown.ts";
-import { LOCALE } from "./locale.ts";
 import type { PgeFeed } from "./pge-feed.ts";
 import { rangeSpan } from "./power-module.ts";
 import { inWindow } from "./timeline.ts";
@@ -36,12 +35,9 @@ export type NowTileData = {
   changedAt: number | null;
 };
 
-const plurals = new Intl.PluralRules(LOCALE);
-
-/** „1 przerwa”, „2 przerwy”, „5 przerw”: Polish plural forms. */
-export function counted(n: number, [one, few, many]: [string, string, string]) {
-  const form = plurals.select(n);
-  return `${n} ${n === 1 ? one : form === "few" ? few : many}`;
+/** „1 przerwa”, „2 przerwy”, „5 przerw”: Intl's form (lib/hub.ts pluralWord). */
+export function counted(n: number, forms: Forms) {
+  return `${n} ${pluralWord(forms, n)}`;
 }
 
 /**
