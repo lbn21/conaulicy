@@ -1,6 +1,11 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["scripts/check-*.mjs"],
+  "entry": [
+    "scripts/check-*.mjs",
+    "lib/jsx/jsx-runtime.ts",
+    "lib/jsx/jsx-dev-runtime.ts"
+  ],
   "project": ["**/*.{ts,tsx,mjs,scss,sass}"],
-  "ignoreBinaries": ["pdftoppm", "pdftotext"]
+  "ignoreBinaries": ["pdftoppm", "pdftotext"],
+  "ignoreIssues": { "tsconfig.json": ["unlisted"] }
 }

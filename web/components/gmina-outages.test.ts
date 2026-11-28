@@ -24,6 +24,7 @@ import {
   type GminaOutageSlug,
   SEARCH_ACTION,
 } from "../lib/static-pages.ts";
+import { tieOneLetterWords } from "../lib/typography.ts";
 import {
   bothViews,
   CHECKED,
@@ -241,7 +242,7 @@ test("/o-projekcie links both pages, each by its h1 as is", () => {
   for (const { slug } of GMINA_OUTAGE_PAGES)
     assert.ok(
       html.includes(
-        `<a class="govuk-link" href="${GMINA_OUTAGE_PATH[slug]}">${moduleHeading(MODULES[slug], "area")}</a>`,
+        `<a class="govuk-link" href="${GMINA_OUTAGE_PATH[slug]}">${tieOneLetterWords(moduleHeading(MODULES[slug], "area"))}</a>`,
       ),
       slug,
     );
@@ -262,7 +263,7 @@ test("the gmina-wide page and an address's subpage: a different h1 and title", (
     const [slug, page] = make();
     const module = MODULES[slug];
     const area = h1(render(slug, page));
-    assert.equal(area, moduleHeading(module, "area"), name);
+    assert.equal(area, tieOneLetterWords(moduleHeading(module, "area")), name);
     const areaTitle = gminaMetadata(slug).title;
     for (const place of places) {
       const own = h1(
@@ -270,7 +271,7 @@ test("the gmina-wide page and an address's subpage: a different h1 and title", (
           createElement(Subpage, { module, place, data: null }),
         ),
       );
-      assert.equal(own, moduleHeading(module, { place }));
+      assert.equal(own, tieOneLetterWords(moduleHeading(module, { place })));
       assert.ok(own.includes(place.name), own);
       assert.notEqual(own, area, name);
       assert.notEqual(moduleTitle(module, { place }), areaTitle, name);
@@ -288,7 +289,9 @@ test("/woda and /prad with nothing: the shared none for the area (lib/hub.ts)", 
     const html = render(slug, page);
     assert.match(
       html,
-      new RegExp(`<p class="app-empty govuk-body">${none}\\.`),
+      new RegExp(
+        `<p class="app-empty govuk-body">${tieOneLetterWords(none)}\\.`,
+      ),
       name,
     );
   }

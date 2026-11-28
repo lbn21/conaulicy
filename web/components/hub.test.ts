@@ -19,6 +19,7 @@ import { findSubpage, MODULES, moduleHeading } from "../lib/modules.ts";
 import type { PgeOutage } from "../lib/pge-feed.ts";
 import { type Power, power } from "../lib/power-module.ts";
 import type { PlaceView } from "../lib/schedule.ts";
+import { tieOneLetterWords } from "../lib/typography.ts";
 import {
   CHECKED,
   NOW,
@@ -327,7 +328,7 @@ test("„Wszystko o Twoim adresie” and the small print: a link per module with
   // text, never a pill.
   const links = section(html, "wszystko");
   const names = [MODULES.woda, MODULES.prad].map((m) =>
-    moduleHeading(m, { place: VILLAGE }),
+    tieOneLetterWords(moduleHeading(m, { place: VILLAGE })),
   );
   assert.deepEqual(texts(links, "a"), names);
   assert.deepEqual(texts(links, "h3"), names);
@@ -366,7 +367,7 @@ test("„Wszystko o Twoim adresie” and the small print: a link per module with
   // The weather has no subpage: its source link is IMGW's name here.
   assert.ok(
     smallPrintHtml(html).includes(
-      `<a class="govuk-link" href="${IMGW_PAGE}">${IMGW_NAME}</a>`,
+      `<a class="govuk-link" href="${IMGW_PAGE}">${tieOneLetterWords(IMGW_NAME)}</a>`,
     ),
   );
   // The other sources are on the subpages: no source block on the hub.
@@ -375,7 +376,7 @@ test("„Wszystko o Twoim adresie” and the small print: a link per module with
     /<div class="govuk-inset-text"><p class="govuk-hint/,
   );
   // IMGW's required wording, once.
-  assert.equal(count(html, IMGW_NAME), 1);
+  assert.equal(count(html, tieOneLetterWords(IMGW_NAME)), 1);
 });
 
 test("no waste source: why, in the notices; no waste link, meta line or row", () => {
@@ -399,7 +400,7 @@ test("a live module not checked says so; nothing is claimed for it", () => {
       ]
         .map(
           (module) =>
-            `<p class="govuk-body">${unchecked(module).replace(/\./g, "\\.")}</p>`,
+            `<p class="govuk-body">${tieOneLetterWords(unchecked(module)).replace(/\./g, "\\.")}</p>`,
         )
         .join("")}</div>`,
     ),
@@ -794,11 +795,14 @@ test("empty states: every one from lib/hub.ts, per module (t445)", async () => {
   const html = page(VILLAGE, CUTS, WARNINGS);
   // Here: water's cuts, no power cut.
   const links = section(html, "wszystko");
-  assert.equal(count(links, capitalised(noneOf("prad", IN_WINDOW))), 1);
+  assert.equal(
+    count(links, tieOneLetterWords(capitalised(noneOf("prad", IN_WINDOW)))),
+    1,
+  );
   // The timeline's empty day and run of days.
   const timeline = section(html, "najblizsze-dni");
-  assert.ok(timeline.includes(nothingHappens("day")));
-  assert.ok(timeline.includes(nothingHappens("days")));
+  assert.ok(timeline.includes(tieOneLetterWords(nothingHappens("day"))));
+  assert.ok(timeline.includes(tieOneLetterWords(nothingHappens("days"))));
   // Nothing at all in the window or later: one line for the address.
   const none = section(
     page(VILLAGE, water({}, VILLAGE), WARNINGS),
@@ -806,7 +810,7 @@ test("empty states: every one from lib/hub.ts, per module (t445)", async () => {
   );
   assert.ok(
     none.includes(
-      `<p class="app-empty govuk-body">${nothingHappens("address")}</p>`,
+      `<p class="app-empty govuk-body">${tieOneLetterWords(nothingHappens("address"))}</p>`,
     ),
   );
   // The home tiles with nothing: „Brak ‹what›”, the window in the note.

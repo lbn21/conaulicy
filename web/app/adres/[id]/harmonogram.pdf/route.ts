@@ -54,6 +54,7 @@ import {
 import { SITE_NAME } from "@/lib/share";
 import { GUIDES, type GuideItem, guideFor } from "@/lib/sorting-guide";
 import { THEME_COLOR } from "@/lib/theme";
+import { tieAcross, tieOneLetterWords } from "@/lib/typography";
 import {
   FRACTIONS,
   TOKEN,
@@ -514,11 +515,16 @@ function render(place: PlaceView, url: string): Promise<Buffer> {
         ...options,
       });
   };
+  // Wrapped text keeps a one-letter word with the next, as the site
+  // (lib/typography.ts): measured and drawn the same.
   /** Wrapped text, every line on the row pitch of its size. */
   const block = (font: string, size: number, text: string, width: number) => {
     doc.font(font).fontSize(size);
     const lines = Math.round(
-      doc.heightOfString(text, { width, lineGap: lineGap(size) }) / ROW[size],
+      doc.heightOfString(tieOneLetterWords(text), {
+        width,
+        lineGap: lineGap(size),
+      }) / ROW[size],
     );
     return Math.max(1, lines) * ROW[size];
   };
@@ -535,7 +541,7 @@ function render(place: PlaceView, url: string): Promise<Buffer> {
       .font(font)
       .fontSize(size)
       .fillColor(colour)
-      .text(text, x, capTop(size, top, ROW[size]), {
+      .text(tieOneLetterWords(text), x, capTop(size, top, ROW[size]), {
         width,
         lineGap: lineGap(size),
       });
@@ -588,6 +594,12 @@ function render(place: PlaceView, url: string): Promise<Buffer> {
   type Run = { text: string; link?: string };
   type Paragraph = { runs: Run[]; colour: string };
   const plain = (p: Paragraph) => p.runs.map((r) => r.text).join("");
+  /** Its runs' text tied as one text (block's). */
+  const tied = (runs: Run[]) =>
+    runs.map((run, i) => {
+      const text = i > 0 ? tieAcross(runs[i - 1].text, run.text) : run.text;
+      return tieOneLetterWords(text, i < runs.length - 1);
+    });
   const rowsOf = (p: Paragraph) =>
     block("regular", FOOT, plain(p), CONTENT_W) / ROW[FOOT];
   const footerBlock = (rows: number) => {
@@ -603,6 +615,7 @@ function render(place: PlaceView, url: string): Promise<Buffer> {
         const at = y;
         tag(parent, "P", () => {
           doc.font("regular").fontSize(FOOT).fillColor(p.colour);
+          const texts = tied(p.runs);
           p.runs.forEach((run, i) => {
             const options = {
               width: CONTENT_W,
@@ -611,8 +624,8 @@ function render(place: PlaceView, url: string): Promise<Buffer> {
               link: run.link ?? null,
             };
             if (i === 0) {
-              doc.text(run.text, MARGIN, capTop(FOOT, at, ROW[FOOT]), options);
-            } else doc.text(run.text, options);
+              doc.text(texts[i], MARGIN, capTop(FOOT, at, ROW[FOOT]), options);
+            } else doc.text(texts[i], options);
           });
         });
         y += rowsOf(p) * ROW[FOOT];
@@ -1118,7 +1131,9 @@ function render(place: PlaceView, url: string): Promise<Buffer> {
   const allSeparate = allGuides.flatMap((g) => g.separate);
   /** Whether every word of text fits width on its own line. */
   const wordsFit = (font: string, size: number, text: string, width: number) =>
-    text.split(/\s+/).every((word) => widthOf(font, size, word) <= width);
+    tieOneLetterWords(text)
+      .split(/[ \t\r\n]+/)
+      .every((word) => widthOf(font, size, word) <= width);
   const binW = (CONTENT_W - GUTTER * (BIN_COLUMNS - 1)) / BIN_COLUMNS;
   const sepW = (CONTENT_W - GUTTER * (SEPARATE_COLUMNS - 1)) / SEPARATE_COLUMNS;
   // The QR code's box is the last tile column; the PSZOK line the rest.
