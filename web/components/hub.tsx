@@ -15,7 +15,7 @@ import { WarningCards } from "@/components/warning-cards";
 import { hubPage } from "@/lib/address-pages";
 import { MODULE_IDS, SUBPAGE_IDS } from "@/lib/address-routes";
 import { type Group, unchecked } from "@/lib/hub";
-import { MODULES, type Module } from "@/lib/modules";
+import { liveSources, MODULES, type Module } from "@/lib/modules";
 import { pageData } from "@/lib/page-cache";
 import type { PlaceView } from "@/lib/schedule";
 import { inWindow } from "@/lib/timeline";
@@ -121,16 +121,10 @@ export function Hub({
   // IMGW's data was read: its required wording in the small print.
   const imgw = weather?.read === true;
   const counts = windowCounts(items, place.today, now);
-  const fresh = loaded.flatMap(({ module, data }) =>
-    module.cadence === null
-      ? []
-      : [
-          {
-            name: module.title,
-            changedAt: module.changedAt(data),
-            cadence: module.cadence,
-          },
-        ],
+  const fresh = liveSources(
+    Object.fromEntries(
+      loaded.map(({ module, data }) => [module.id, module.changedAt(data)]),
+    ),
   );
   return (
     <AddressPage place={place}>

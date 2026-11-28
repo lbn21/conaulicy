@@ -10,10 +10,15 @@ import { indexedPlace, WasteBody } from "@/components/place-page";
 import { OutageRow } from "@/components/rows/outage";
 import { WasteRow } from "@/components/rows/smieci";
 import { WaterDetails } from "@/components/water-page";
-import { isModuleId, type ModuleId, SUBPAGE_IDS } from "@/lib/address-routes";
+import {
+  isModuleId,
+  MODULE_IDS,
+  type ModuleId,
+  SUBPAGE_IDS,
+} from "@/lib/address-routes";
 import type { Cadence } from "@/lib/cadence";
-import type { Group, Part } from "@/lib/hub";
-import { WEATHER_FRESH, WEATHER_SUBJECT } from "@/lib/imgw-shown";
+import type { FreshSource, Group, Part } from "@/lib/hub";
+import { WEATHER_SUBJECT } from "@/lib/imgw-shown";
 import type { LiveReads } from "@/lib/live-reads";
 import { outageDescription } from "@/lib/outage-view";
 import { SOURCE_TAGS, type SourceTag } from "@/lib/page-cache";
@@ -48,7 +53,11 @@ import { type Weather, weather, weatherNotices } from "@/lib/weather-module";
 // module's own data back to it (components/hub.tsx).
 export type Module<D> = {
   id: ModuleId;
-  /** Its name in the address page's freshness line: „woda”. */
+  /**
+   * Its source's one name wherever the live sources are listed: the home
+   * panel's and the address page's freshness and cadence lines
+   * (liveSources): „woda”.
+   */
   title: string;
   /** The sources load() reads: its pages' tags (lib/page-cache.ts). */
   tags: SourceTag[];
@@ -191,7 +200,8 @@ const prad: Module<Power> = {
 // „Nie udało się nam sprawdzić”; the store unreadable, a notice.
 const pogoda: Module<Weather> = {
   id: "pogoda",
-  title: WEATHER_FRESH,
+  // IMGW's changes are warnings.
+  title: "ostrzeżenia IMGW",
   tags: [SOURCE_TAGS.imgw],
   more: "Ostrzeżenia pogodowe IMGW",
   pageTitle: "Ostrzeżenia pogodowe IMGW",
@@ -229,4 +239,23 @@ export const MODULES: { [K in ModuleId]: Module<ModuleData[K]> } = {
 /** A module with a subpage, by its slug; null for any other slug. */
 export function findSubpage(slug: string): Module<unknown> | null {
   return isModuleId(slug) && SUBPAGE_IDS.includes(slug) ? MODULES[slug] : null;
+}
+
+/**
+ * The named live sources of a freshness line (lib/hub.ts freshnessLine,
+ * cadenceLine), the home panel's and the address page's alike: every
+ * module in `changed` (the ones read) that is checked on a cadence, in
+ * MODULE_IDS order, named by its title, so both pages list the same
+ * sources in the same order under the same names (t443). `changed`: when
+ * each read module's data last changed (ms; null: not known).
+ */
+export function liveSources(
+  changed: Partial<Record<ModuleId, number | null>>,
+): FreshSource[] {
+  return MODULE_IDS.flatMap((id) => {
+    const { title, cadence } = MODULES[id];
+    return cadence === null || !(id in changed)
+      ? []
+      : [{ name: title, changedAt: changed[id] ?? null, cadence }];
+  });
 }
