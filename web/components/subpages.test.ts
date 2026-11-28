@@ -10,6 +10,7 @@ import { CUT_100 } from "../lib/mzgkim-fixture.ts";
 import { PGE_GENITIVE } from "../lib/power-module.ts";
 import type { PlaceView } from "../lib/schedule.ts";
 import { laterNote } from "../lib/schedule-notes.ts";
+import { SKIP_TARGET_ID } from "../lib/skip-target.ts";
 import { SEARCH_ACTION } from "../lib/static-pages.ts";
 import { wasteCalendarRefresh, wasteSchedule } from "../lib/waste-module.ts";
 import {
@@ -136,9 +137,10 @@ const ACTIONS = '<section aria-labelledby="zapisz">';
 
 /** The subpages' skeleton (docs/layout.md), in order. */
 const SKELETON = [
-  // The heading block: the street line or the h1 is the skip link's
-  // target (components/skip-target.tsx), its id first.
-  'class="govuk-caption-l">',
+  // The heading block: the h1, the skip link's target
+  // (components/skip-target.tsx), straight after the breadcrumbs, with no
+  // caption repeating the place they name (t449).
+  "</nav><h1",
   'class="govuk-heading-l">',
   // The band's last line, GOV.UK's Change link (SEARCH_ACTION).
   `href="${SEARCH_ACTION.path}">${SEARCH_ACTION.change}`,
@@ -576,7 +578,7 @@ test("every subpage with no data now: its frame, then the hub's one line, nothin
     assert.match(
       html,
       new RegExp(
-        `<h1 class="govuk-heading-l"><span class="app-tile app-mod app-mod--${module.id}"><svg/></span>${moduleHeading(module, { place: ZUKI })}</h1><p class="govuk-body"><a [^>]*>${SEARCH_ACTION.change}.*?</a></p></div><div class="app-mod app-mod--${module.id}"><p class="app-empty govuk-body">${line.replace(/\./g, "\\.")}</p></div></div></div>$`,
+        `</nav><h1 id="${SKIP_TARGET_ID}" tabindex="-1" class="govuk-heading-l"><span class="app-tile app-mod app-mod--${module.id}"><svg/></span>${moduleHeading(module, { place: ZUKI })}</h1><p class="govuk-body"><a [^>]*>${SEARCH_ACTION.change}.*?</a></p></div><div class="app-mod app-mod--${module.id}"><p class="app-empty govuk-body">${line.replace(/\./g, "\\.")}</p></div></div></div>$`,
       ),
       module.id,
     );

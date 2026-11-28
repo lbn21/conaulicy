@@ -310,10 +310,8 @@ $app-caret: govuk-spacing(2);
 @include govuk-media-query($from: tablet) { .app-band { padding: govuk-spacing(7) 0 govuk-spacing(6); } .app-band > .govuk-breadcrumbs { margin-bottom: govuk-spacing(7); } }
 .app-band > :last-child, .app-band .govuk-button { margin-bottom: 0; }
 // The head's one spacing scale (t373), GOV.UK's tokens, on every page with
-// a band: its top padding (30/40), the street line, 10 (GOV.UK's
-// responsive spacing 2, not the caption's own 5/0), the h1, 20/30 (its
-// own heading-l margin), its lines (the search action), 20/30, the bottom.
-.app-band > .govuk-caption-l { @include govuk-responsive-margin(2, "bottom"); }
+// a band: its top padding (30/40), the h1, 20/30 (its own heading-l
+// margin), its lines (the search action), 20/30, the bottom.
 // A module's h1 (C1, t366): a flex row, its tile one line tall at the
 // first line's top, so the tile's centre is that line's centre, Atkinson's
 // cap centre, at any size; a wrapped title hangs beside the tile.

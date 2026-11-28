@@ -35,7 +35,7 @@ export default async function ImgwPreview({
     <div className="govuk-width-container">
       <div className="govuk-grid-row">
         <div className="govuk-grid-column-two-thirds">
-          <PageHead title="Podgląd ostrzeżeń IMGW" caption={scenario} />
+          <PageHead title={`Podgląd ostrzeżeń IMGW: ${scenario}`} />
           {notices.length > 0 && (
             <div className="govuk-inset-text">
               <Status groups={notices} />
