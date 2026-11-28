@@ -3,7 +3,7 @@ import { mock, test } from "node:test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { dayLine, todayInWarsaw } from "../lib/dates.ts";
-import { unchecked } from "../lib/hub.ts";
+import { capitalised, noneAnnounced, unchecked } from "../lib/hub.ts";
 import { LIST } from "../lib/locale.ts";
 import { findSubpage, MODULES, moduleHeading } from "../lib/modules.ts";
 import { CUT_100 } from "../lib/mzgkim-fixture.ts";
@@ -41,6 +41,9 @@ import {
 } from "./subpage-parts.tsx";
 import { WaterDetails } from "./water-page.tsx";
 import { eventProperties } from "./web-analytics.tsx";
+
+/** Water with no cut announced here (lib/hub.ts). */
+const WATER_NONE = capitalised(noneAnnounced("woda", "address"));
 
 // The address subpages' one layout (docs/layout.md), by structure and data,
 // never their words (a test that needs them reads them from their source),
@@ -383,7 +386,7 @@ test("village: the hub's water in every state, /woda never MZGKiM", () => {
       ["Cała wieś Lisie Jamy.", "Cała wieś Lisie Jamy."],
       // The cuts are the timeline's alone: nothing more to say.
       [],
-      "brak zapowiedzianych przerw",
+      `${noneAnnounced("woda", "address")}`,
       [
         [
           {
@@ -395,8 +398,8 @@ test("village: the hub's water in every state, /woda never MZGKiM", () => {
     ],
     none: [
       [],
-      [[["Brak zapowiedzianych przerw."]]],
-      "brak zapowiedzianych przerw",
+      [[[`${WATER_NONE}.`]]],
+      `${noneAnnounced("woda", "address")}`,
       [GMINA],
     ],
     stale: [
@@ -404,11 +407,11 @@ test("village: the hub's water in every state, /woda never MZGKiM", () => {
       [
         [
           [
-            "Brak zapowiedzianych przerw przy ostatnim udanym sprawdzeniu, ale ostatnio nie udało się nam sprawdzić nowych.",
+            `${WATER_NONE} przy ostatnim udanym sprawdzeniu, ale ostatnio nie udało się nam sprawdzić nowych.`,
           ],
         ],
       ],
-      "brak zapowiedzianych przerw przy ostatnim udanym sprawdzeniu, ale ostatnio nie udało się nam sprawdzić nowych",
+      `${noneAnnounced("woda", "address")} przy ostatnim udanym sprawdzeniu, ale ostatnio nie udało się nam sprawdzić nowych`,
       [GMINA],
     ],
     unavailable: [

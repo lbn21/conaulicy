@@ -4,6 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { todayInWarsaw } from "../lib/dates.ts";
 import type { Disruption } from "../lib/disruptions.ts";
+import { capitalised, noneAnnounced } from "../lib/hub.ts";
 import { onDay } from "../lib/timeline.ts";
 import type { Item } from "../lib/upcoming.ts";
 import { bothViews, testPlace, zukFile } from "../lib/water-fixture.ts";
@@ -17,6 +18,9 @@ import {
 import { days as timelineDays } from "../lib/window.ts";
 import { type StoredPost, zukView } from "../lib/zuk-data.ts";
 import { WaterDetails } from "./water-page.tsx";
+
+/** Water with no cut announced here (lib/hub.ts). */
+const WATER_NONE = capitalised(noneAnnounced("woda", "address"));
 
 // The water module's shared rules on a made-up place and post, at fixed
 // instants: a cut is over at its end (or, with none, at the Warsaw midnight
@@ -157,7 +161,7 @@ test("over at its end: no status, /woda, button or event once over", () => {
   assert.doesNotMatch(page, /28 października|29 października|30 października/);
   assert.match(page, /31 października/);
   const none = at(CUTS, new Date("2026-10-31T23:00:00Z"));
-  assert.deepEqual(waterStatus(none), [[["Brak zapowiedzianych przerw."]]]);
+  assert.deepEqual(waterStatus(none), [[[`${WATER_NONE}.`]]]);
 });
 
 test("no end: kept until the Warsaw midnight after its day, DST days too", () => {

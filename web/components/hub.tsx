@@ -13,8 +13,8 @@ import { SourceNote } from "@/components/subpage-parts";
 import { Timeline } from "@/components/timeline";
 import { WarningCards } from "@/components/warning-cards";
 import { hubPage } from "@/lib/address-pages";
-import { MODULE_IDS, SUBPAGE_IDS } from "@/lib/address-routes";
-import { type Group, unchecked } from "@/lib/hub";
+import { MODULE_IDS, type ModuleId, SUBPAGE_IDS } from "@/lib/address-routes";
+import { capitalised, type Group, noneOf, unchecked } from "@/lib/hub";
 import { headingParts, liveSources, MODULES, type Module } from "@/lib/modules";
 import { pageData } from "@/lib/page-cache";
 import type { PlaceView } from "@/lib/schedule";
@@ -79,14 +79,14 @@ function windowCounts(items: Item[], today: string, now: number) {
  * A module card's count: a badge when something is in the window; none,
  * plain grey text (an empty state is never a pill).
  */
-function CountBadge({ count }: { count: number }) {
+function CountBadge({ id, count }: { id: ModuleId; count: number }) {
   return count > 0 ? (
     <Badge tone="mod">
       {count} {IN_WINDOW}
     </Badge>
   ) : (
     <span className="govuk-body-s govuk-!-margin-bottom-0 app-quiet">
-      Nic {IN_WINDOW}
+      {capitalised(noneOf(id, IN_WINDOW))}
     </span>
   );
 }
@@ -174,7 +174,10 @@ export function Hub({
                         </span>
                       </Link>
                     </h3>
-                    <CountBadge count={counts.get(module.id) ?? 0} />
+                    <CountBadge
+                      id={module.id}
+                      count={counts.get(module.id) ?? 0}
+                    />
                   </div>
                   <Icon name="chevron" />
                 </li>

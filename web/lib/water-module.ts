@@ -29,8 +29,10 @@ import type { Disruption, Notice } from "./disruptions.ts";
 import { hasSource } from "./event-source.ts";
 import {
   capitalised,
+  type EmptyWhere,
   type Group,
   merged,
+  noneAnnounced,
   type Part,
   span,
   uncheckedText,
@@ -619,9 +621,6 @@ export function waterCalendarRefresh(data: Water): string {
   return `Jeśli ${who} zmieni godziny, pobierz plik jeszcze raz.`;
 }
 
-/** No cut announced: one phrase for the subpage and the address page. */
-const NO_CUTS = "Brak zapowiedzianych przerw";
-
 /** Where the sources announce cuts: "Gmina ogłasza je w …, a MZGKiM – w …". */
 const announced = (sources: SourceState[]): Part[] =>
   sources.flatMap(({ source }, i) =>
@@ -632,7 +631,10 @@ const announced = (sources: SourceState[]): Part[] =>
  * The subpage with no cut here: why, then where each source announces
  * cuts; a source we could not read named, with its posts; else null.
  */
-export function waterEmpty(data: WaterShown): Part[] | null {
+export function waterEmpty(
+  data: WaterShown,
+  where: EmptyWhere = "address",
+): Part[] | null {
   if (data.outages.length > 0) return null;
   const none = down(data);
   if (none.length === data.sources.length)
@@ -642,7 +644,7 @@ export function waterEmpty(data: WaterShown): Part[] | null {
       ".",
     ]);
   const parts: Part[] = [
-    `${NO_CUTS}. `,
+    `${capitalised(noneAnnounced("woda", where))}. `,
     ...announced(data.sources.filter((s) => !s.unavailable)),
     ".",
   ];
@@ -658,12 +660,13 @@ export function waterEmpty(data: WaterShown): Part[] | null {
 
 /**
  * The hub's water lines that belong to no day: the section's
- * status without its plain „Brak zapowiedzianych przerw.” (the timeline
+ * status without its plain none (lib/hub.ts noneAnnounced; the timeline
  * says so); a source we could not check stays.
  */
 export function waterNotices(data: Water): Group[] {
+  const plain = `${capitalised(noneAnnounced("woda", "address"))}.`;
   return waterStatus(data).filter(
-    (group) => !(group.length === 1 && group[0].join("") === `${NO_CUTS}.`),
+    (group) => !(group.length === 1 && group[0].join("") === plain),
   );
 }
 
@@ -674,8 +677,8 @@ export function waterNone(data: Water): string {
     return `nie udało się nam sprawdzić komunikatów${named(data, none)}`;
   const old = late(data);
   if (old.length > 0)
-    return `brak zapowiedzianych przerw przy ostatnim udanym sprawdzeniu, ale ostatnio nie udało się nam sprawdzić nowych${old.length < data.sources.length ? ` komunikatów${named(data, old)}` : ""}`;
-  return NO_CUTS.toLowerCase();
+    return `${noneAnnounced("woda", "address")} przy ostatnim udanym sprawdzeniu, ale ostatnio nie udało się nam sprawdzić nowych${old.length < data.sources.length ? ` komunikatów${named(data, old)}` : ""}`;
+  return noneAnnounced("woda", "address");
 }
 
 /** The post itself, after „Źródło: ”: "komunikat gminy z 23 października". */

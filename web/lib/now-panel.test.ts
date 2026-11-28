@@ -24,7 +24,7 @@ const RANGE = windowOf("2026-11-14");
 const NOW = Date.parse(warsawToIso("2026-11-14 10:00:00") as string);
 
 test("counted: Polish plural forms", () => {
-  const forms: [string, string, string] = ["a", "b", "c"];
+  const forms = { one: "a", few: "b", many: "c" };
   assert.deepEqual(
     [1, 2, 4, 5, 12, 22, 25].map((n) => counted(n, forms)),
     ["1 a", "2 b", "4 b", "5 c", "12 c", "22 b", "25 c"],

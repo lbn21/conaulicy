@@ -20,7 +20,15 @@
 import type { PlaceView } from "@/lib/schedule";
 import { fromTo } from "../components/rows/when.ts";
 import { capitalised, warsawDay } from "./dates.ts";
-import { type Group, type Part, span, uncheckedText } from "./hub.ts";
+import {
+  type EmptyWhere,
+  type Group,
+  noneOf,
+  type Part,
+  span,
+  uncheckedText,
+  WHERE,
+} from "./hub.ts";
 import { type LiveCopy, liveNotice, UNREADABLE } from "./live-status.ts";
 import { LIST } from "./locale.ts";
 import { hoursRow, type OutagePage } from "./outage-view.ts";
@@ -200,11 +208,12 @@ export function powerNotices(data: Power): Group[] {
   return data.notice ? [[noticeParts(data.notice)]] : [];
 }
 
-/** No outage `where` („pod tym adresem”), from a copy we show. */
-export const powerNone = (where: string) =>
-  `PGE nie podaje teraz żadnych ${POWER_SUBJECT} ${where}.`;
-
-const NONE = powerNone("pod tym adresem");
+/**
+ * No outage `where`, from a copy we show: „Brak przerw ‹where›.” (lib/hub.ts
+ * noneOf), never „zapowiedzianych”: PGE lists failures too.
+ */
+export const powerNone = (where: EmptyWhere) =>
+  `${capitalised(noneOf("prad", WHERE[where]))}.`;
 
 const NO_NUMBERS = "PGE nie podaje numerów";
 
@@ -255,7 +264,7 @@ export function powerPage(data: Power): OutagePage {
   return {
     note: data.notice ? noticeParts(data.notice) : null,
     calendar: null,
-    empty: data.shown && data.cuts.length === 0 ? [NONE] : null,
+    empty: data.shown && data.cuts.length === 0 ? [powerNone("address")] : null,
     days: days.map((date) => ({
       date,
       blocks: data.cuts.flatMap((cut) => {

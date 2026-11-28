@@ -1,8 +1,21 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { MODULE_IDS } from "./address-routes.ts";
 import { CADENCES } from "./cadence.ts";
-import { shortDayTime } from "./dates.ts";
-import { cadenceLine, freshnessLine, sourceLine } from "./hub.ts";
+import { capitalised, shortDayTime } from "./dates.ts";
+import {
+  cadenceLine,
+  type EmptyWhere,
+  freshnessLine,
+  ITEMS,
+  noneAnnounced,
+  noneOf,
+  nothingHappens,
+  pluralWord,
+  sourceLine,
+  WHERE,
+} from "./hub.ts";
+import { counted, countValue } from "./now-panel.ts";
 
 test("change time: DD.MM, HH:MM in Warsaw, over midnight and DST", () => {
   // 22:30 UTC on 31 August is already 1 September in Warsaw.
@@ -93,4 +106,44 @@ test("cadence line: how often the shown sources are checked", () => {
     `Sprawdzamy co ${live.every}.`,
   );
   assert.equal(cadenceLine([]), null);
+});
+
+test("empty states (t445): one pattern per meaning, every module's", () => {
+  for (const id of MODULE_IDS) {
+    // „brak” takes the form Intl selects for 0, through the one path.
+    assert.equal(noneOf(id), `brak ${pluralWord(ITEMS[id], 0)}`, id);
+    assert.equal(noneOf(id, "W"), `${noneOf(id)} W`, id);
+    for (const where of Object.keys(WHERE) as EmptyWhere[])
+      assert.ok(noneAnnounced(id, where).endsWith(` ${WHERE[where]}`), id);
+  }
+  // The timeline's three spans: one sentence, three endings.
+  const spans = (["day", "days", "address"] as const).map(nothingHappens);
+  assert.equal(new Set(spans).size, 3);
+  const stem = spans[0].split(" ").slice(0, 4).join(" ");
+  for (const s of spans) assert.ok(s.startsWith(stem) && s.endsWith("."));
+  assert.ok(spans[2].includes(WHERE.address));
+});
+
+test("one plural path: Intl.PluralRules picks the form, 0 included", () => {
+  const forms = { one: "a", few: "b", many: "c" };
+  const rules = new Intl.PluralRules("pl");
+  for (const n of [0, 1, 2, 4, 5, 12, 21, 22, 25, 112]) {
+    const category = rules.select(n);
+    assert.equal(
+      pluralWord(forms, n),
+      category === "one" ? "a" : category === "few" ? "b" : "c",
+      String(n),
+    );
+  }
+  // 0 is Intl's „many”: the none's noun is the count of 5's.
+  assert.equal(rules.select(0), "many");
+  for (const id of MODULE_IDS)
+    assert.equal(pluralWord(ITEMS[id], 0), pluralWord(ITEMS[id], 5), id);
+});
+
+test("a count tile's value (t445): Intl's form, else its module's none", () => {
+  for (const id of MODULE_IDS) {
+    assert.equal(countValue(id, 0), capitalised(noneOf(id)), id);
+    assert.equal(countValue(id, 2), counted(2, ITEMS[id]), id);
+  }
 });

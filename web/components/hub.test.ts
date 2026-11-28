@@ -10,10 +10,11 @@ import {
   dayParts,
   dayWord,
 } from "../lib/dates.ts";
-import { unchecked } from "../lib/hub.ts";
+import { noneOf, nothingHappens, unchecked } from "../lib/hub.ts";
 import { copyAt } from "../lib/imgw-fixture.ts";
 import { IMGW_PAGE } from "../lib/imgw-shown.ts";
 import { IMGW_ATTRIBUTION, IMGW_NAME } from "../lib/imgw-warnings.ts";
+import type { LiveReads } from "../lib/live-reads.ts";
 import { findSubpage, MODULES, moduleHeading } from "../lib/modules.ts";
 import type { PgeOutage } from "../lib/pge-feed.ts";
 import { type Power, power } from "../lib/power-module.ts";
@@ -28,7 +29,7 @@ import {
 } from "../lib/water-fixture.ts";
 import { type Water, water } from "../lib/water-module.ts";
 import { type Weather, weather } from "../lib/weather-module.ts";
-import { windowOf } from "../lib/window.ts";
+import { IN_WINDOW, windowOf } from "../lib/window.ts";
 import { zukView } from "../lib/zuk-data.ts";
 import { subpageHref } from "./function-rows.tsx";
 import { Hub } from "./hub.tsx";
@@ -786,4 +787,44 @@ test("home and address page: the same live sources, in the same order, under the
   assert.deepEqual(home.names, hub.names);
   assert.ok(hub.cadence.length > 0);
   assert.equal(home.cadence, hub.cadence);
+});
+
+test("empty states: every one from lib/hub.ts, per module (t445)", async () => {
+  // A card with nothing in the window: „Brak ‹what› w ciągu 7 dni”.
+  const html = page(VILLAGE, CUTS, WARNINGS);
+  // Here: water's cuts, no power cut.
+  const links = section(html, "wszystko");
+  assert.equal(count(links, capitalised(noneOf("prad", IN_WINDOW))), 1);
+  // The timeline's empty day and run of days.
+  const timeline = section(html, "najblizsze-dni");
+  assert.ok(timeline.includes(nothingHappens("day")));
+  assert.ok(timeline.includes(nothingHappens("days")));
+  // Nothing at all in the window or later: one line for the address.
+  const none = section(
+    page(VILLAGE, water({}, VILLAGE), WARNINGS),
+    "najblizsze-dni",
+  );
+  assert.ok(
+    none.includes(
+      `<p class="app-empty govuk-body">${nothingHappens("address")}</p>`,
+    ),
+  );
+  // The home tiles with nothing: „Brak ‹what›”, the window in the note.
+  const empty = {
+    now: NOW.getTime(),
+    imgw: async () => copyAt(NOW.toISOString(), []),
+    water: async () => ({
+      "gmina-lubaczow": zukView(zukFile([], CHECKED), NOW),
+    }),
+    pge: async () => ({
+      feed: { fetchedAt: NOW.toISOString(), items: [] },
+      failingSince: null,
+      changedAt: NOW.getTime(),
+    }),
+  } as unknown as LiveReads;
+  for (const def of NOW_TILES.filter((d) => d.id !== "smieci")) {
+    const read = await def.read(windowOf("2026-10-25"), empty);
+    assert.equal(read?.value, capitalised(noneOf(def.id)), def.id);
+    assert.equal(read?.empty, true, def.id);
+  }
 });

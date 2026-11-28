@@ -58,9 +58,6 @@ import { WATER_SOURCES, type WaterSourceId } from "./water-sources.ts";
 import type { ZukData } from "./zuk-data.ts";
 import { ZUK_PLACES } from "./zuk-places.generated.ts";
 
-/** Where the pages' empty power line says nothing is listed. */
-const GMINA_WHERE = "w Lubaczowie ani w gminie";
-
 // TERYT's places, in its order: the order „Gdzie” lists them in.
 const LOCALITIES = new Map(ZUK_PLACES.localities.map((l, i) => [l.id, i]));
 const STREETS = new Map(ZUK_PLACES.streets.map((s, i) => [s.id, i]));
@@ -258,7 +255,7 @@ export function gminaPowerPage(
     empty: !data
       ? [uncheckedText(POWER_SUBJECT)]
       : data.shown && data.cuts.length === 0
-        ? [powerNone(GMINA_WHERE)]
+        ? [powerNone("area")]
         : null,
     // Soonest first; in a day, by start, then PGE's id.
     days: byDay(
@@ -456,7 +453,7 @@ export function gminaWaterPage(
   built: readonly string[],
 ): OutagePage {
   const shown = shownOf(data);
-  const empty = waterEmpty(shown);
+  const empty = waterEmpty(shown, "area");
   const link = linker(built, "woda");
   const blocks = data.cards.map((card) => ({
     date: card.date,
