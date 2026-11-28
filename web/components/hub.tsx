@@ -15,7 +15,7 @@ import { WarningCards } from "@/components/warning-cards";
 import { hubPage } from "@/lib/address-pages";
 import { MODULE_IDS, SUBPAGE_IDS } from "@/lib/address-routes";
 import { type Group, unchecked } from "@/lib/hub";
-import { liveSources, MODULES, type Module } from "@/lib/modules";
+import { headingParts, liveSources, MODULES, type Module } from "@/lib/modules";
 import { pageData } from "@/lib/page-cache";
 import type { PlaceView } from "@/lib/schedule";
 import { inWindow } from "@/lib/timeline";
@@ -143,7 +143,7 @@ export function Hub({
           </h2>
           {/* A card per module (site.scss .app-items): its icon on its
             colour's tile, its title, a plain heading whose one link
-            stretches over the whole card (the link's name the title), how
+            stretches over the whole card (the link's name its subpage's h1), how
             many of its items are in the window, a chevron. A card with
             nothing in the window is muted: its title regular, its tile
             grey (Tile muted), so it never draws the eye as one with
@@ -151,6 +151,9 @@ export function Hub({
           <ul className="app-items">
             {links.map(({ module }) => {
               const empty = (counts.get(module.id) ?? 0) === 0;
+              // Its link's name is its subpage's h1: the topic shown, the
+              // address (this page's h1 already) for screen readers.
+              const name = headingParts(module, { place });
               return (
                 <li
                   key={module.id}
@@ -165,7 +168,10 @@ export function Hub({
                         className="govuk-link govuk-link--text-colour govuk-link--no-underline app-item__link"
                         href={subpageHref(module, place)}
                       >
-                        {module.more}
+                        {name.topic}
+                        <span className="govuk-visually-hidden">
+                          {name.scope}
+                        </span>
                       </Link>
                     </h3>
                     <CountBadge count={counts.get(module.id) ?? 0} />

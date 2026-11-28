@@ -11,11 +11,11 @@ export const FEATURES: Array<{ section: string; links: Array<{ href: string; tex
     "links": [
       {
         "href": "/woda",
-        "text": "Przerwy w dostawie wody"
+        "text": "Przerwy w dostawie wody w Lubaczowie i gminie"
       },
       {
         "href": "/prad",
-        "text": "Przerwy w dostawie prądu"
+        "text": "Przerwy w dostawie prądu w Lubaczowie i gminie"
       }
     ]
   }

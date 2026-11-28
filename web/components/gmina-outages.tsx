@@ -5,7 +5,7 @@ import { PageDay } from "@/components/page-day";
 import { PageHead } from "@/components/page-head";
 import { gminaPowerPage, gminaWaterPage } from "@/lib/gmina-outages";
 import { gminaPowerDef, gminaWaterDef } from "@/lib/gmina-pages";
-import { MODULES } from "@/lib/modules";
+import { MODULES, moduleHeading, moduleTitle } from "@/lib/modules";
 import { type OutagePage, outageDescription } from "@/lib/outage-view";
 import { pageData } from "@/lib/page-cache";
 import { PGE_GENITIVE } from "@/lib/power-module";
@@ -17,7 +17,8 @@ import { WATER_SOURCES } from "@/lib/water-sources";
 
 // The gmina-wide outage pages, /woda and /prad (lib/gmina-outages.ts):
 // the site's one page frame (docs/layout.md), as /ulice: the band with
-// the module's h1 and tile (as its address subpage's), a lead, and the way
+// the module's h1 for the whole area (lib/modules.ts moduleHeading) and
+// its tile (as its address subpage's), a lead, and the way
 // to one's own address (the search, on the home page only); then the
 // outages' one body (components/outage-page.tsx OutageDetails), in the
 // module's colours, as on the address subpages. Prerendered whole, its
@@ -36,17 +37,17 @@ const LEAD: Record<GminaOutageSlug, string> = {
 };
 
 /**
- * A gmina-wide page's metadata: its own canonical, the title
- * "<h1> – <area>" (the area in the title only, as the home page's), the
- * subpages' description pattern for the whole gmina.
+ * A gmina-wide page's metadata: its own canonical, the title its h1 (it
+ * names the area: lib/modules.ts moduleTitle), the subpages' description
+ * pattern for the whole gmina.
  */
 export function gminaMetadata(slug: GminaOutageSlug): Metadata {
-  const { pageTitle } = MODULES[slug];
+  const module = MODULES[slug];
   return pageMetadata({
     path: GMINA_OUTAGE_PATH[slug],
-    title: `${pageTitle} – ${SITE_AREA}`,
+    title: moduleTitle(module, "area"),
     description: outageDescription(
-      pageTitle,
+      module.topic,
       { label: SITE_AREA },
       WHOSE[slug],
     ),
@@ -85,7 +86,7 @@ export function GminaPage({
         <div className="govuk-grid-row">
           <div className="govuk-grid-column-two-thirds">
             <PageHead
-              title={MODULES[slug].pageTitle}
+              title={moduleHeading(MODULES[slug], "area")}
               icon={slug}
               lead={LEAD[slug]}
             >

@@ -14,11 +14,11 @@ site:
   # the logo links it, and a waste or water topic there needs an address).
   features:
     # The gmina-wide outage pages (web/lib/static-pages.ts GMINA_OUTAGE_PAGES),
-    # their text each page's h1 (lib/modules.ts pageTitle).
+    # their text each page's h1 (lib/modules.ts moduleHeading, "area").
     - section: W całej gminie
       links:
-        - { href: /woda, text: Przerwy w dostawie wody }
-        - { href: /prad, text: Przerwy w dostawie prądu }
+        - { href: /woda, text: Przerwy w dostawie wody w Lubaczowie i gminie }
+        - { href: /prad, text: Przerwy w dostawie prądu w Lubaczowie i gminie }
 
 import:
   # Network calls: attempts, first backoff (doubles each time).

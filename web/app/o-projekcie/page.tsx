@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactLink } from "@/components/contact-link";
 import { PageHead } from "@/components/page-head";
-import { MODULES } from "@/lib/modules";
+import { MODULES, moduleHeading } from "@/lib/modules";
 import { PGE_GENITIVE, PGE_PAGE } from "@/lib/power-module";
 import { notAnOffice } from "@/lib/schedule-notes";
 import { pageMetadata } from "@/lib/share";
@@ -68,7 +68,7 @@ export default function AboutPage() {
             {GMINA_OUTAGE_PAGES.map(({ slug, path }) => (
               <li key={path}>
                 <Link href={path} className="govuk-link">
-                  {MODULES[slug].pageTitle}
+                  {moduleHeading(MODULES[slug], "area")}
                 </Link>
               </li>
             ))}
