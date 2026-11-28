@@ -130,9 +130,10 @@ test("/ulice lists the town by letter in Polish order, villages with their stree
       { id: "12", name: "Smolińce", parent: "Lisie Jamy" },
     ],
   );
-  // Every entry is the place's one label, as search and its pages name it.
+  // Every entry is the place's one label less its group: the town's heading
+  // or its village's line names the locality.
   const inTown = (prefix: string, name: string) =>
-    placeLabel(streetName(prefix, name), "Lubaczów");
+    placeLabel(streetName(prefix, name), null);
   assert.deepEqual(
     list.town.map(({ letter, places }) => [letter, places.map((p) => p.label)]),
     [
@@ -157,7 +158,7 @@ test("/ulice lists the town by letter in Polish order, villages with their stree
       streets: [
         {
           id: "9",
-          label: placeLabel(streetName("ul.", "Polna"), "Lisie Jamy"),
+          label: placeLabel(streetName("ul.", "Polna"), null),
         },
       ],
     },

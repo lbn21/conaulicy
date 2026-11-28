@@ -5,7 +5,8 @@
 // fixture's street in no zone) is a link like any other, no „(brak
 // danych)”; every id is
 // unique, and the town's heading and every village's line have their SIMC
-// ids; every entry is the place's label, as search names it; a village with
+// ids; every entry and its group (the town's heading or its village's line)
+// give the place's label, as search names it; a village with
 // streets is one link with its streets nested under it,
 // and the town is no place; and the route
 // loads no JS beyond what /dostepnosc, a page without client code, loads,
@@ -17,6 +18,8 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
+import { placeLabel } from "../../lib/places.ts";
+import { ZUK_PLACES } from "../../lib/zuk-places.generated.ts";
 import { searchIndexOf } from "../lib/server.mjs";
 
 const collator = new Intl.Collator("pl");
@@ -52,12 +55,29 @@ export async function check({ origin }, failures) {
     const count = counts.get(id) ?? 0;
     if (count !== 1) failures.push(`/ulice: ${id} (${label}) ${count}×`);
   }
-  // Every entry is the place's one label, as search names it (lib/places.ts
-  // placeLabel).
+  // Every entry is the place's one label (lib/places.ts placeLabel) less
+  // what its group names: a street's group (the town's heading, by its
+  // SIMC id, or its village's line) and it give the label search shows.
   const labelOf = new Map(places.map(([id, label]) => [id, label]));
+  const townId = main.match(/<h2 id="m-(\d+)"/)?.[1];
+  const townName = ZUK_PLACES.localities.find((l) => l.id === townId)?.name;
+  const within = new Map();
+  const town = main.slice(
+    main.indexOf('id="ulice-heading"'),
+    main.indexOf('id="wsie-heading"'),
+  );
+  for (const [, id] of town.matchAll(LINK))
+    within.set(decodeURIComponent(id), townName ?? null);
+  // A village's line: its link, then its streets' list.
+  const villageLine =
+    /<li id="m-[^"]+"><a class="govuk-link" href="\/adres\/[^"]+">([^<]+)<\/a><ul [^>]*>([\s\S]*?)<\/ul><\/li>/g;
+  for (const [, village, nested] of main.matchAll(villageLine))
+    for (const [, id] of nested.matchAll(LINK))
+      within.set(decodeURIComponent(id), village);
   for (const { id, label } of links) {
-    if (labelOf.has(id) && labelOf.get(id) !== label)
-      failures.push(`/ulice: ${id} „${label}”, search „${labelOf.get(id)}”`);
+    const full = placeLabel(label, within.get(id) ?? null);
+    if (labelOf.has(id) && labelOf.get(id) !== full)
+      failures.push(`/ulice: ${id} „${full}”, search „${labelOf.get(id)}”`);
   }
   const known = new Set(places.map(([id]) => id));
   // The town is no place: its streets are.
@@ -112,10 +132,6 @@ export async function check({ origin }, failures) {
     if (!ids.includes(id)) failures.push(`/ulice: no id ${id}`);
   }
 
-  const town = main.slice(
-    main.indexOf('id="ulice-heading"'),
-    main.indexOf('id="wsie-heading"'),
-  );
   const streets = [...town.matchAll(LINK)].map(([, , label]) => label);
   const letters = [...town.matchAll(LETTER)].map(([, letter]) => letter);
   if (streets.length === 0) failures.push("/ulice: no town streets");

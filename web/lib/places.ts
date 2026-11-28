@@ -174,8 +174,10 @@ function letterOf(name: string): string {
 /**
  * The search index's places for /ulice, in Polish order (Ł after L, Ż at the
  * end): town streets by their own name, not the prefix; villages by name,
- * village streets under their village. Each entry is the place's label
- * (placeLabel), as search and its pages name it.
+ * village streets under their village. Each entry is its place's label
+ * (placeLabel) less what its group already names: a street under the town's
+ * heading or its village's line is placeLabel(street, null), its group plus
+ * it the label search shows; a village part keeps its village.
  */
 export function placeList(
   streets: Array<{
@@ -194,10 +196,11 @@ export function placeList(
 ): PlaceList {
   const byName = <T extends { name: string; label: string }>(a: T, b: T) =>
     collator.compare(a.name, b.name) || collator.compare(a.label, b.label);
+  // Its locality is its group's: the town's heading, or its village's line.
   const listed = (s: (typeof streets)[number]) => ({
     id: s.id,
     name: s.name,
-    label: placeLabel(streetName(s.prefix, s.name), s.locality),
+    label: placeLabel(streetName(s.prefix, s.name), null),
   });
 
   const town: PlaceList["town"] = [];
