@@ -35,8 +35,8 @@ export const searchIndexPage = {
 } satisfies PageDef<unknown>;
 
 /**
- * The waste PDF: the place; it prints the months from today's on, not the
- * day, so its digest takes the months instead of the day.
+ * The waste PDF: the place; it prints the months from its first date to
+ * come on, not the day, so its digest takes the months instead of the day.
  */
 export function pdfPage(id: string): PageDef<PlaceView | null> {
   return {
@@ -47,7 +47,10 @@ export function pdfPage(id: string): PageDef<PlaceView | null> {
       place && {
         ...place,
         today: undefined,
-        months: windowMonths(place.today),
+        months: windowMonths(
+          place.today,
+          place.days.map((day) => day.date),
+        ),
       },
   };
 }
