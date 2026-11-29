@@ -40,7 +40,7 @@ import { placeView } from "../lib/dataset-views.ts";
 import { todayInWarsaw } from "../lib/dates.ts";
 import { fileSlug } from "../lib/normalize.ts";
 import { MONTH_DAYS, TABLE_ROW } from "../lib/pdf-grid.ts";
-import { PDF_MONTHS } from "../lib/pdf-key.ts";
+import { windowMonths } from "../lib/pdf-key.ts";
 import { GUIDES } from "../lib/sorting-guide.ts";
 import { FRACTIONS, TOKEN } from "../lib/waste-bin.ts";
 import { walk } from "./lib/files.mjs";
@@ -105,16 +105,17 @@ function fixtureCases() {
         events.filter((e) => e.start >= today).map((e) => e.start.slice(0, 7)),
       ),
     ],
+    // The route's window (lib/pdf-key.ts windowMonths): six months from
+    // the first with a date to come.
+    window: windowMonths(
+      today,
+      events.map((e) => e.start),
+    ),
     last: events
       .map((e) => e.start)
       .sort()
       .at(-1),
   }));
-  const window = Array.from({ length: PDF_MONTHS }, (_, i) => {
-    const n =
-      Number(today.slice(0, 4)) * 12 + Number(today.slice(5, 7)) - 1 + i;
-    return `${Math.floor(n / 12)}-${String((n % 12) + 1).padStart(2, "0")}`;
-  });
   const byZone = new Map(months.map((r) => [r.zone_id, r]));
   const cases = [];
   const seen = new Set();
@@ -139,7 +140,7 @@ function fixtureCases() {
       label: placeView(ds, id, today)?.label,
       gmina: m.gmina,
       months: live
-        ? window.filter((key) => zone.months.includes(key)).length
+        ? zone.window.filter((key) => zone.months.includes(key)).length
         : 0,
       status: live ? 200 : 404,
     });

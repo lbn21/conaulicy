@@ -9,16 +9,25 @@ import { FRACTIONS, TOKEN, tones } from "./waste-bin.ts";
 // name allows. An address fills the cells in KEY_ORDER, row by row, and
 // leaves the rest empty.
 
-/** Page 1's months: the current one and the five after it. */
+/** Page 1's months: six, from the first with a date still to come. */
 export const PDF_MONTHS = 6;
 
-/** The current month and the ones after it, PDF_MONTHS in all, as "YYYY-MM". */
-export function windowMonths(today: string): string[] {
-  const year = Number(today.slice(0, 4));
-  const month = Number(today.slice(5, 7)) - 1;
+/**
+ * Page 1's window, PDF_MONTHS calendar months as "YYYY-MM": from the month
+ * of the first of `dates` (ISO days) on or after `today` (a Warsaw ISO
+ * day), so a month whose last pickup is past gives its place to one more
+ * at the end; today's month when none is left. Months past the data stay
+ * in the window, with no dates: the PDF prints only those it has.
+ */
+export function windowMonths(today: string, dates: Iterable<string>): string[] {
+  let first: string | null = null;
+  for (const date of dates)
+    if (date >= today && (first === null || date < first)) first = date;
+  const start = first ?? today;
+  const n = Number(start.slice(0, 4)) * 12 + Number(start.slice(5, 7)) - 1;
   return Array.from({ length: PDF_MONTHS }, (_, i) => {
-    const y = year + Math.floor((month + i) / 12);
-    const m = ((month + i) % 12) + 1;
+    const y = Math.floor((n + i) / 12);
+    const m = ((n + i) % 12) + 1;
     return `${y}-${String(m).padStart(2, "0")}`;
   });
 }

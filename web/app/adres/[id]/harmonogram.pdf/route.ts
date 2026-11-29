@@ -422,7 +422,10 @@ function spoken(day: PickupDay): string {
 // ---------------------------------------------------------------- render
 
 function render(place: PlaceView, url: string): Promise<Buffer> {
-  const months = windowMonths(place.today);
+  const months = windowMonths(
+    place.today,
+    place.days.map((day) => day.date),
+  );
   const inWindow = place.days.filter((day) =>
     months.includes(day.date.slice(0, 7)),
   );
