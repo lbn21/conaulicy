@@ -16,7 +16,11 @@
 //     today's dot filled in the text colour and no other; an empty row has
 //     no frame (its card's border transparent, no shadow); every card with
 //     something the same frame, today's and tomorrow's too (t385: border
-//     width, colour and shadow, the caret's border).
+//     width, colour and shadow, the caret's border);
+//   - rendered at 768 and 1280 px (a summary row on one line), on the same
+//     places: in every card's row the key, the value and „Szczegóły” on one
+//     baseline, within 1 px (t451: the cells' first lines, from canvas
+//     metrics as scripts/routes/zoom.mjs).
 // Which kinds the fixture gives depends on the date, so the check names
 // those it saw; the four at a fixed date are components/hub.test.ts's.
 // Places from the search index, never named here.
@@ -65,6 +69,39 @@ const rendered = (page) =>
       };
     });
   });
+
+/**
+ * Each card row's key, value and action: their first line's baseline, from
+ * its first text outside a badge (a pill on its line's text-bottom, its
+ * words above the line's baseline by design) and the visually hidden.
+ */
+const baselines = (page) =>
+  page.$$eval(".app-timeline__card .govuk-summary-list__row", (rows) =>
+    rows.map((row) =>
+      [...row.children].map((cell) => {
+        const walk = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+        let text = walk.nextNode();
+        while (
+          text &&
+          (!text.textContent.trim() ||
+            text.parentElement.closest(".govuk-visually-hidden, .app-badge"))
+        )
+          text = walk.nextNode();
+        if (!text) return null;
+        const range = document.createRange();
+        const at = text.textContent.search(/\S/);
+        range.setStart(text, at);
+        range.setEnd(text, at + 1);
+        const style = getComputedStyle(text.parentElement);
+        const ctx = document.createElement("canvas").getContext("2d");
+        ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+        return (
+          range.getClientRects()[0].top +
+          ctx.measureText("H").fontBoundingBoxAscent
+        );
+      }),
+    ),
+  );
 
 export async function check({ origin }, failures) {
   const home = await (await fetch(`${origin}/`)).text();
@@ -155,9 +192,20 @@ export async function check({ origin }, failures) {
           );
         if (row.empty && row.framed) failures.push(`${at}: empty, framed`);
       });
+      for (const width of [768, 1280]) {
+        await page.setViewportSize({ width, height: 900 });
+        (await baselines(page)).forEach((cells, i) => {
+          const ys = cells.filter((y) => y !== null);
+          const spread = Math.max(...ys) - Math.min(...ys);
+          if (spread > 1)
+            failures.push(
+              `/adres/${id} at ${width} px, summary row ${i + 1}: key, value and action ${spread.toFixed(2)} px off one baseline`,
+            );
+        });
+      }
     }
   } finally {
     await browser.close();
   }
-  return `Timeline: ${pages} pages, today once on the first row, its dot alone filled, no badge on an empty row, today's hidden word on an empty today, the weekday under a day's date (none on a run), every card one frame; seen today: ${[...sample.keys()].join("; ")}.`;
+  return `Timeline: ${pages} pages, today once on the first row, its dot alone filled, no badge on an empty row, today's hidden word on an empty today, the weekday under a day's date (none on a run), every card one frame, each card row's cells on one baseline; seen today: ${[...sample.keys()].join("; ")}.`;
 }

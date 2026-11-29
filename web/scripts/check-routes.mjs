@@ -11,7 +11,8 @@
 //               at 100 and 200 %, the h1's tile on its first line;
 //   head        the address pages' heads on one spacing scale;
 //   timeline    today's row once, first, its dot alone filled; an empty
-//               row no card and no badge;
+//               row no card and no badge; a card row's key, value and
+//               action on one baseline (768, 1280 px);
 //   soft-nav    after client-side navigations from and to the home page,
 //               the width containers centred, the hero on home only;
 //   field-link  „Teraz w gminie”'s action puts the caret in the search

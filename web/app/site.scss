@@ -211,6 +211,11 @@ $app-caret: govuk-spacing(2);
 :is(.app-timeline__card, .app-card) .govuk-summary-list__row:last-child > * { padding-bottom: 0; }
 :is(.app-timeline__card, .app-card) .govuk-summary-list__row:last-child,
 :is(.app-timeline__card, .app-card) .govuk-summary-list__row:last-child > :last-child { margin-bottom: 0; }
+// From tablet a row's cells are GOV.UK's table cells, top-aligned; the
+// key's tile and the value's chips are taller than a line, so the cells
+// share their first line's baseline instead: key, value and „Szczegóły”
+// one line of text (t451).
+:is(.app-timeline__card, .app-card) .govuk-summary-list__row > * { vertical-align: baseline; }
 
 // Every link in a card at least 24px tall to tap (WCAG 2.5.8): an inline
 // link's padding grows its box, not its line, so nothing moves. None while
@@ -272,7 +277,10 @@ $app-caret: govuk-spacing(2);
 // with its clock, a bin, an example address).
 .app-chips { display: flex; flex-wrap: wrap; gap: govuk-spacing(2); margin: 0; padding: 0; list-style: none; }
 * + .app-chips { margin-top: govuk-spacing(2); }
-.app-chip { display: inline-flex; gap: govuk-spacing(1) + $app-hair; align-items: center; padding: govuk-spacing(1) govuk-spacing(2); border: $app-hair solid govuk-functional-colour(border); border-radius: govuk-spacing(6); background: govuk-colour("white"); @include govuk-font($size: 16); }
+.app-chip { display: inline-flex; gap: govuk-spacing(1) + $app-hair; align-items: baseline; padding: govuk-spacing(1) govuk-spacing(2); border: $app-hair solid govuk-functional-colour(border); border-radius: govuk-spacing(6); background: govuk-colour("white"); @include govuk-font($size: 16); }
+// Its text on the baseline, so the chip's baseline is the text's (not
+// its icon's bottom); the icon, a line tall, centred as before.
+.app-chip > svg { align-self: center; }
 .app-chip > .app-icon { color: var(--app-mod-ink, #{govuk-functional-colour(secondary-text)}); }
 .app-chips--links > .app-chip { position: relative; padding: govuk-spacing(2) govuk-spacing(3); @include govuk-font-size($size: 19); }
 .app-chips--links a::after { content: ""; position: absolute; inset: 0; }
