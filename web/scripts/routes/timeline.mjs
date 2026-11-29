@@ -70,7 +70,11 @@ const rendered = (page) =>
     });
   });
 
-/** Each card row's key, value and action: their first text's baseline. */
+/**
+ * Each card row's key, value and action: their first line's baseline, from
+ * its first text outside a badge (a pill on its line's text-bottom, its
+ * words above the line's baseline by design) and the visually hidden.
+ */
 const baselines = (page) =>
   page.$$eval(".app-timeline__card .govuk-summary-list__row", (rows) =>
     rows.map((row) =>
@@ -80,7 +84,7 @@ const baselines = (page) =>
         while (
           text &&
           (!text.textContent.trim() ||
-            text.parentElement.closest(".govuk-visually-hidden"))
+            text.parentElement.closest(".govuk-visually-hidden, .app-badge"))
         )
           text = walk.nextNode();
         if (!text) return null;
