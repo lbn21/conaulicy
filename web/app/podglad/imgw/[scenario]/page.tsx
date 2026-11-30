@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ImgwSource } from "@/components/imgw-source";
-import { PageHead } from "@/components/page-head";
+import { PageFrame } from "@/components/page-frame";
 import { Status } from "@/components/parts";
 import { SourceNote } from "@/components/subpage-parts";
 import { WarningCards } from "@/components/warning-cards";
@@ -32,19 +32,14 @@ export default async function ImgwPreview({
   const data = weather(await imgwCopy({ now, file: cdnFile }, url), now);
   const notices = data ? weatherNotices(data) : [];
   return (
-    <div className="govuk-width-container">
-      <div className="govuk-grid-row">
-        <div className="govuk-grid-column-two-thirds">
-          <PageHead title={`Podgląd ostrzeżeń IMGW: ${scenario}`} />
-          {notices.length > 0 && (
-            <div className="govuk-inset-text">
-              <Status groups={notices} />
-            </div>
-          )}
-          <WarningCards warnings={data?.shown?.warnings ?? []} now={now} />
-          <SourceNote source={data?.read && <ImgwSource />} />
+    <PageFrame title={`Podgląd ostrzeżeń IMGW: ${scenario}`}>
+      {notices.length > 0 && (
+        <div className="govuk-inset-text">
+          <Status groups={notices} />
         </div>
-      </div>
-    </div>
+      )}
+      <WarningCards warnings={data?.shown?.warnings ?? []} now={now} />
+      <SourceNote source={data?.read && <ImgwSource />} />
+    </PageFrame>
   );
 }

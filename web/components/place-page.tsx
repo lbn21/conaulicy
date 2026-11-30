@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Breadcrumbs, type Crumb, HOME_CRUMB } from "@/components/breadcrumbs";
 import type { IconName } from "@/components/icon";
-import { PageHead } from "@/components/page-head";
+import { PageFrame } from "@/components/page-frame";
 import { PickupSchedule } from "@/components/pickup-schedule";
 import {
   AiReadNote,
@@ -94,9 +94,9 @@ export function indexedPlace(place: PlaceView): boolean {
 
 /**
  * The address pages' frame (the hub and every module's subpage,
- * components/module-page.tsx): the two-thirds column, the breadcrumbs, the
- * h1 (the place's name, or a subpage's own heading), „Zmień adres”, then
- * `children`, in the layout's <main>. The breadcrumbs are the band's first
+ * components/module-page.tsx), in PageFrame: the breadcrumbs, the h1 (the
+ * place's name, or a subpage's own heading), „Zmień adres”, then
+ * `children`. The breadcrumbs are the band's first
  * line and name the place's locality and, on a subpage (one with its own
  * heading), the place itself, so no caption repeats them (t449;
  * PlaceBreadcrumbs).
@@ -115,19 +115,16 @@ export function AddressPage({
   children: ReactNode;
 }) {
   return (
-    <div className="govuk-grid-row">
-      <div className="govuk-grid-column-two-thirds">
-        <PageHead
-          crumbs={
-            <PlaceBreadcrumbs place={place} subpage={heading !== undefined} />
-          }
-          title={heading ?? place.name}
-          icon={icon}
-          search={{ change: place.name }}
-        />
-        {children}
-      </div>
-    </div>
+    <PageFrame
+      crumbs={
+        <PlaceBreadcrumbs place={place} subpage={heading !== undefined} />
+      }
+      title={heading ?? place.name}
+      icon={icon}
+      search={{ change: place.name }}
+    >
+      {children}
+    </PageFrame>
   );
 }
 

@@ -583,7 +583,7 @@ test("every subpage with no data now: its frame, then the hub's one line, nothin
     assert.match(
       html,
       new RegExp(
-        `</nav><h1 id="${SKIP_TARGET_ID}" tabindex="-1" class="govuk-heading-l"><span class="app-tile app-mod app-mod--${module.id}"><svg/></span>${tieOneLetterWords(moduleHeading(module, { place: ZUKI }))}</h1><p class="govuk-body"><a [^>]*>${SEARCH_ACTION.change}.*?</a></p></div><div class="app-mod app-mod--${module.id}"><p class="app-empty govuk-body">${line.replace(/\./g, "\\.")}</p></div></div></div>$`,
+        `</nav><h1 id="${SKIP_TARGET_ID}" tabindex="-1" class="govuk-heading-l"><span class="app-tile app-mod app-mod--${module.id}"><svg/></span>${tieOneLetterWords(moduleHeading(module, { place: ZUKI }))}</h1><p class="govuk-body"><a [^>]*>${SEARCH_ACTION.change}.*?</a></p></div><div class="app-mod app-mod--${module.id}"><p class="app-empty govuk-body">${line.replace(/\./g, "\\.")}</p></div></div></div></div>$`,
       ),
       module.id,
     );

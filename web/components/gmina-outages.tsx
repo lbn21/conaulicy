@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { OutageDetails } from "@/components/outage-page";
 import { PageDay } from "@/components/page-day";
-import { PageHead } from "@/components/page-head";
+import { PageFrame } from "@/components/page-frame";
 import { gminaPowerPage, gminaWaterPage } from "@/lib/gmina-outages";
 import { gminaPowerDef, gminaWaterDef } from "@/lib/gmina-pages";
 import { MODULES, moduleHeading, moduleTitle } from "@/lib/modules";
@@ -81,23 +81,18 @@ export function GminaPage({
 }) {
   return (
     <PageDay day={today}>
-      <div className="govuk-width-container">
-        <div className="govuk-grid-row">
-          <div className="govuk-grid-column-two-thirds">
-            <PageHead
-              title={moduleHeading(MODULES[slug], "area")}
-              icon={slug}
-              lead={LEAD[slug]}
-              search="find"
-            />
-            {/* The module's colours for its badges, chips and cards
+      <PageFrame
+        title={moduleHeading(MODULES[slug], "area")}
+        icon={slug}
+        lead={LEAD[slug]}
+        search="find"
+      >
+        {/* The module's colours for its badges, chips and cards
               (site.scss .app-mod--*), as on its address subpage. */}
-            <div className={`app-mod app-mod--${slug}`}>
-              <OutageDetails page={page} />
-            </div>
-          </div>
+        <div className={`app-mod app-mod--${slug}`}>
+          <OutageDetails page={page} />
         </div>
-      </div>
+      </PageFrame>
     </PageDay>
   );
 }
