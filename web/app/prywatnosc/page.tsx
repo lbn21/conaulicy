@@ -13,10 +13,12 @@ export const metadata: Metadata = pageMetadata({
 
 // Our processors' own pages: Vercel (hosting, logs, analytics; transfers
 // under the DPF and the DPA's standard contractual clauses) and ImprovMX
-// (forwards mail sent to our address).
+// (forwards mail sent to our address), and Google (Gmail, where that mail is
+// received and answered).
 const VERCEL_PRIVACY = "https://vercel.com/legal/privacy-policy";
 const VERCEL_DPA = "https://vercel.com/legal/dpa";
 const IMPROVMX_PRIVACY = "https://improvmx.com/transparency/privacy-policy/";
+const GOOGLE_PRIVACY = "https://policies.google.com/privacy?hl=pl";
 
 export default function PrivacyPage() {
   return (
@@ -89,8 +91,8 @@ export default function PrivacyPage() {
           <h2 className="govuk-heading-m">Kto prowadzi stronę</h2>
           <p className="govuk-body">
             Stronę prowadzi prywatnie Jakub Marciniszyn. Jest administratorem
-            danych z logów serwera. Pytania o prywatność albo o stronę wyślij na
-            adres:
+            wszystkich danych osobowych, które przetwarza strona. Pytania o
+            prywatność albo o stronę wyślij na adres:
           </p>
           <p className="govuk-body">
             <ContactLink />
@@ -100,16 +102,19 @@ export default function PrivacyPage() {
         <section>
           <h2 className="govuk-heading-m">Twoje prawa i szczegóły</h2>
           <p className="govuk-body">
-            Logi serwera i statystyki prowadzimy w naszym prawnie uzasadnionym
-            interesie (art. 6 ust. 1 lit. f RODO): żeby strona działała, była
-            bezpieczna i żebyśmy wiedzieli, które strony się przydają.
+            Logi serwera, statystyki i Twoje wiadomości przetwarzamy w naszym
+            prawnie uzasadnionym interesie (art. 6 ust. 1 lit. f RODO): żeby
+            strona działała, była bezpieczna, żebyśmy wiedzieli, które strony
+            się przydają, i żebyśmy mogli Ci odpowiedzieć. Wiadomości używamy
+            tylko do odpowiedzi.
           </p>
           <p className="govuk-body">
             Stronę udostępnia, zapisuje logi i liczy statystyki firma Vercel
             Inc. z USA. Vercel przystąpił do programu EU-US Data Privacy
             Framework, a dane z Europy przekazuje na podstawie standardowych
             klauzul umownych. Wiadomości wysłane na nasz adres przekazuje dalej
-            firma ImprovMX.
+            firma ImprovMX do Gmaila firmy Google, gdzie je czytamy i na nie
+            odpowiadamy.
           </p>
           <ul className="govuk-list">
             <li>
@@ -127,15 +132,21 @@ export default function PrivacyPage() {
                 Polityka prywatności ImprovMX (po angielsku)
               </a>
             </li>
+            <li>
+              <a href={GOOGLE_PRIVACY} className="govuk-link">
+                Polityka prywatności Google
+              </a>
+            </li>
           </ul>
           <p className="govuk-body">
-            W naszym panelu logi są dostępne przez 1 dzień; Vercel przetwarza je
+            W naszym panelu logi są dostępne przez 30 dni; Vercel przetwarza je
             zgodnie ze swoją{" "}
             <a href={VERCEL_PRIVACY} className="govuk-link">
               polityką prywatności
             </a>
             . Zbiorcze statystyki są dostępne przez 12 miesięcy, a Vercel może
-            je trzymać dłużej.
+            je trzymać dłużej. Wiadomości trzymamy do załatwienia sprawy, nie
+            dłużej niż 12 miesięcy.
           </p>
           <p className="govuk-body">
             Masz prawo do dostępu do swoich danych, ich sprostowania, usunięcia

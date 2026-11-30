@@ -28,6 +28,7 @@ const EXPRESSIONS: Record<string, Record<string, string>> = {
     VERCEL_PRIVACY: "another site",
     VERCEL_DPA: "another site",
     IMPROVMX_PRIVACY: "another site",
+    GOOGLE_PRIVACY: "another site",
   },
   "components/contact-link.tsx": { CONTACT_HREF: "mailto:" },
   "components/imgw-source.tsx": { IMGW_PAGE: "another site" },

@@ -35,15 +35,15 @@ export default function AccessibilityPage() {
             </li>
             <li>
               Każdy element ma być dostępny z klawiatury, z dobrze widocznym
-              zaznaczeniem.
+              wyróżnieniem elementu, na którym jesteś.
             </li>
             <li>
               Rodzaj odpadów poznasz po nazwie, nie tylko po kolorze. W PDF do
               druku każdy rodzaj ma też swój kształt.
             </li>
             <li>
-              Strona potrzebuje JavaScriptu. Bez niego nie zobaczysz
-              wyszukiwarki ani dat pod swoim adresem.
+              Wyszukiwarka adresów potrzebuje JavaScriptu. Strony adresów, z
+              datami, działają też bez niego.
             </li>
           </ul>
         </section>
@@ -130,7 +130,7 @@ export default function AccessibilityPage() {
 
         <p className="govuk-body">
           Ostatnia zmiana tej strony:{" "}
-          <time dateTime="2026-11-14">14 listopada 2026</time>.
+          <time dateTime="2026-11-30">30 listopada 2026</time>.
         </p>
       </div>
     </PageFrame>
