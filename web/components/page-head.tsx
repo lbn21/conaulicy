@@ -11,20 +11,15 @@ import { SkipTarget } from "@/components/skip-target";
 // straight under the header, holding what comes before the content: an
 // address page's breadcrumbs (t400), the h1 (on a
 // module's page with the module's icon on its tile), a lead paragraph and
-// the page's first action, the way back to the search (SearchAction). Then
-// the content on white, then the footer's band. site.scss .app-band.
+// the page's first action, the way back to the search (SearchAction).
+// PageFrame (components/page-frame.tsx) puts it in the two-thirds column,
+// the content on white after it, then the footer's band. site.scss .app-band.
 
 /** GOV.UK's heading classes, by size. */
 const CLASSES = { l: "govuk-heading-l", xl: "govuk-heading-xl" } as const;
 
-export function PageHead({
-  title,
-  icon,
-  lead,
-  size = "l",
-  crumbs,
-  search,
-}: {
+/** PageHead's props, PageFrame's too (components/page-frame.tsx). */
+export type PageHeadProps = {
   title: ReactNode;
   /** A module's icon beside the h1 (components/icon.tsx). */
   icon?: IconName;
@@ -35,7 +30,16 @@ export function PageHead({
   crumbs?: ReactNode;
   /** The band's last line: the way back to the home page's search. */
   search?: SearchActionKind;
-}) {
+};
+
+export function PageHead({
+  title,
+  icon,
+  lead,
+  size = "l",
+  crumbs,
+  search,
+}: PageHeadProps) {
   const heading = (
     <>
       {icon && <Tile name={icon} />}
