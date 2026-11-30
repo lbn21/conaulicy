@@ -114,7 +114,7 @@ test("address pages: the breadcrumbs the band's first line", () => {
       AddressPage({ place: testPlace(), heading, children: null }),
     );
   const head =
-    /^<div class="govuk-grid-row"><div class="govuk-grid-column-two-thirds"><div class="app-band">(<nav class="govuk-breadcrumbs[\s\S]*?<\/nav>)/;
+    /^<div class="govuk-width-container"><div class="govuk-grid-row"><div class="govuk-grid-column-two-thirds"><div class="app-band">(<nav class="govuk-breadcrumbs[\s\S]*?<\/nav>)/;
   const place = (subpage: boolean) =>
     renderToStaticMarkup(
       createElement(PlaceBreadcrumbs, { place: testPlace(), subpage }),

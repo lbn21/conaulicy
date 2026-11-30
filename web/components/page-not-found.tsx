@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactLink } from "@/components/contact-link";
-import { PageHead } from "@/components/page-head";
+import { PageFrame } from "@/components/page-frame";
 
 /** Its H1 and title (GOV.UK: "Page not found"). */
 const NOT_FOUND_TITLE = "Nie znaleziono strony";
@@ -32,24 +32,21 @@ export const NOT_FOUND_METADATA: Metadata = {
  */
 export function PageNotFound() {
   return (
-    <div className="govuk-grid-row">
-      <div className="govuk-grid-column-two-thirds">
-        <PageHead title={NOT_FOUND_TITLE} />
-        <p className="govuk-body">
-          Nie ma takiej strony. Może w adresie jest literówka albo link jest
-          nieaktualny.
-        </p>
-        <p className="govuk-body">Sprawdź, czy adres jest wpisany poprawnie.</p>
-        <p className="govuk-body">
-          <Link href={NOT_FOUND_HOME.path} className="govuk-link">
-            {NOT_FOUND_HOME.text}
-          </Link>
-        </p>
-        <p className="govuk-body">
-          Jeśli adres jest poprawny, a strony nadal nie ma, napisz do nas:{" "}
-          <ContactLink />.
-        </p>
-      </div>
-    </div>
+    <PageFrame title={NOT_FOUND_TITLE}>
+      <p className="govuk-body">
+        Nie ma takiej strony. Może w adresie jest literówka albo link jest
+        nieaktualny.
+      </p>
+      <p className="govuk-body">Sprawdź, czy adres jest wpisany poprawnie.</p>
+      <p className="govuk-body">
+        <Link href={NOT_FOUND_HOME.path} className="govuk-link">
+          {NOT_FOUND_HOME.text}
+        </Link>
+      </p>
+      <p className="govuk-body">
+        Jeśli adres jest poprawny, a strony nadal nie ma, napisz do nas:{" "}
+        <ContactLink />.
+      </p>
+    </PageFrame>
   );
 }

@@ -109,7 +109,7 @@ const texts = (html: string, tag: string) =>
 /** The section labelled by `id`. */
 /** The source note, the page's last block (SourceNote's inset), as html. */
 const smallPrintHtml = (html: string) =>
-  /<div class="govuk-inset-text">((?:<p class="govuk-body-s app-quiet[^"]*">(?:(?!<\/p>).)*<\/p>)+)<\/div><\/div><\/div>$/.exec(
+  /<div class="govuk-inset-text">((?:<p class="govuk-body-s app-quiet[^"]*">(?:(?!<\/p>).)*<\/p>)+)<\/div><\/div><\/div><\/div>$/.exec(
     html,
   )?.[1] ?? "";
 /** The small print's text, tags stripped. */
