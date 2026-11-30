@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PageHead } from "@/components/page-head";
+import { PageFrame } from "@/components/page-frame";
 import {
   type ListedPlace,
   localityAnchor,
@@ -25,62 +25,53 @@ export function AllPlaces({ list }: { list: PlaceList }) {
   );
 
   return (
-    <div className="govuk-width-container">
-      <div className="govuk-grid-row">
-        <div className="govuk-grid-column-two-thirds">
-          <PageHead
-            title={ALL_PLACES.text}
-            lead={`Wybierz swoją ulicę albo wieś, żeby sprawdzić ${SITE_TOPICS}.`}
-            search="find"
-          />
-
-          {/* Ids from SIMC (localityAnchor) on the town's heading and every
+    <PageFrame
+      title={ALL_PLACES.text}
+      lead={`Wybierz swoją ulicę albo wieś, żeby sprawdzić ${SITE_TOPICS}.`}
+      search="find"
+    >
+      {/* Ids from SIMC (localityAnchor) on the town's heading and every
               village's line, where the breadcrumbs link; the section keeps
               the old #ulice-heading, at the same spot. */}
-          <section id="ulice-heading" aria-labelledby={town}>
-            <h2 id={town} className="govuk-heading-m">
-              Ulice w Lubaczowie
-            </h2>
-            {list.town.map(({ letter, places }) => (
-              <div key={letter}>
-                <h3 className="govuk-heading-s">{letter}</h3>
-                <ul className="govuk-list">
-                  {places.map((place) => (
-                    <li key={place.id}>
-                      <Place place={place} />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </section>
-
-          <section aria-labelledby="wsie-heading">
-            <h2
-              id="wsie-heading"
-              className="govuk-heading-m govuk-!-margin-top-6"
-            >
-              Wsie w gminie Lubaczów
-            </h2>
+      <section id="ulice-heading" aria-labelledby={town}>
+        <h2 id={town} className="govuk-heading-m">
+          Ulice w Lubaczowie
+        </h2>
+        {list.town.map(({ letter, places }) => (
+          <div key={letter}>
+            <h3 className="govuk-heading-s">{letter}</h3>
             <ul className="govuk-list">
-              {list.villages.map((village) => (
-                <li key={village.id} id={localityAnchor(village.id)}>
-                  <Place place={village} />
-                  {village.streets.length > 0 && (
-                    <ul className="govuk-list govuk-!-margin-left-4 govuk-!-margin-top-1">
-                      {village.streets.map((street) => (
-                        <li key={street.id}>
-                          <Place place={street} />
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+              {places.map((place) => (
+                <li key={place.id}>
+                  <Place place={place} />
                 </li>
               ))}
             </ul>
-          </section>
-        </div>
-      </div>
-    </div>
+          </div>
+        ))}
+      </section>
+
+      <section aria-labelledby="wsie-heading">
+        <h2 id="wsie-heading" className="govuk-heading-m govuk-!-margin-top-6">
+          Wsie w gminie Lubaczów
+        </h2>
+        <ul className="govuk-list">
+          {list.villages.map((village) => (
+            <li key={village.id} id={localityAnchor(village.id)}>
+              <Place place={village} />
+              {village.streets.length > 0 && (
+                <ul className="govuk-list govuk-!-margin-left-4 govuk-!-margin-top-1">
+                  {village.streets.map((street) => (
+                    <li key={street.id}>
+                      <Place place={street} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+    </PageFrame>
   );
 }
