@@ -82,7 +82,7 @@ export default function AboutPage() {
       <p className="govuk-body">{AUTHOR_LINE}</p>
       <p className="govuk-body">
         Terminy odbioru śmieci i przerwy w dostawie wody odczytujemy
-        automatycznie, z pomocą sztucznej inteligencji, z harmonogramów i
+        automatycznie, za pomocą sztucznej inteligencji, z harmonogramów i
         komunikatów miasta Lubaczów i gminy Lubaczów. Dopóki ich nie sprawdzimy,
         piszemy o tym na stronie tematu. Źródło podajemy na stronie każdego
         tematu: śmieci, wody i prądu.
