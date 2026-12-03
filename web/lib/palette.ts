@@ -15,6 +15,8 @@ export const PRIMARY = "#6d2048";
 /** @public The palette's one accent, for docs/brand.md and the checks. */
 export const ACCENT = "#f5b3cb";
 
+import type { GOVUK_FUNCTIONAL } from "./govuk-colours.ts";
+
 const WHITE = "#ffffff";
 const BLACK = "#000000";
 
@@ -115,6 +117,20 @@ export const WARNING_LEVELS = {
   "warning-level-3": "#d60000",
 } as const;
 
+// The text on each level's colour, by its GOV.UK functional colour's name
+// (govuk-functional-colour() in the Sass, lib/govuk-colours.ts elsewhere):
+// black on yellow and orange, white on red, 4.5:1 or more
+// (lib/palette.test.ts). One pair per level for everything drawn in it:
+// the address page's warning band and the home page's level tag.
+export const WARNING_TEXT = {
+  "warning-level-1": "text",
+  "warning-level-2": "text",
+  "warning-level-3": "inverse-text",
+} as const satisfies Record<
+  keyof typeof WARNING_LEVELS,
+  keyof typeof GOVUK_FUNCTIONAL
+>;
+
 // A colour per module of the address page, after the utility colour codes
 // people know: water blue, power amber (not red, and darker than the
 // plastik bin's yellow, lib/waste-colours.ts), waste green, the weather
@@ -161,7 +177,12 @@ export function paletteScss(): string {
     `$app-roles: ${map(ROLES)};`,
     `$app-header: ${HEADER};`,
     `$app-accent: ${ACCENT};`,
-    ...Object.entries(WARNING_LEVELS).map(([k, v]) => `$app-${k}: ${v};`),
+    `$app-warning-levels: (\n${Object.entries(WARNING_LEVELS)
+      .map(
+        ([k, fill]) =>
+          `  ${k.slice("warning-level-".length)}: ("fill": ${fill}, "text": ${WARNING_TEXT[k as keyof typeof WARNING_TEXT]})`,
+      )
+      .join(",\n")}\n);`,
     `$app-modules: (\n${Object.entries(MODULE_ROLES)
       .map(([id, roles]) => `  "${id}": ${map(roles).replaceAll("\n", " ")}`)
       .join(",\n")}\n);`,

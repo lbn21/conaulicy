@@ -229,12 +229,13 @@ $app-caret: govuk-spacing(2);
 // IMGW's warnings (components/warning-cards.tsx): a card each
 // above the timeline, its border and radius as a timeline card's. Its top
 // band in the level's solid colour from IMGW's own map (WARNING_LEVELS in
-// lib/palette.ts), text black on yellow and
-// orange, white on red, 4.5:1 or more; the meter's steps in the text's
-// colour, filled up to the level, so it never rests on colour alone.
-.app-warning { --app-level: #{$app-warning-level-1}; --app-on: #{govuk-functional-colour(text)}; margin: 0 0 govuk-spacing(6); border: $govuk-border-width-form-element solid var(--app-level); border-radius: $app-radius; overflow: hidden; box-shadow: $app-shadow; }
-.app-warning--2 { --app-level: #{$app-warning-level-2}; }
-.app-warning--3 { --app-level: #{$app-warning-level-3}; --app-on: #{govuk-functional-colour(inverse-text)}; }
+// lib/palette.ts), its text WARNING_TEXT's (black on yellow and orange,
+// white on red, 4.5:1 or more); the meter's steps in the text's colour,
+// filled up to the level, so it never rests on colour alone. The pair is
+// set once per level, on .app-warning--<level>, for the band and the home
+// page's level tag (.app-now__tag) alike.
+@each $level, $pair in $app-warning-levels { .app-warning--#{$level} { --app-level: #{map.get($pair, "fill")}; --app-on: #{govuk-functional-colour(map.get($pair, "text"))}; } }
+.app-warning { margin: 0 0 govuk-spacing(6); border: $govuk-border-width-form-element solid var(--app-level); border-radius: $app-radius; overflow: hidden; box-shadow: $app-shadow; }
 .app-warning__level { display: flex; gap: govuk-spacing(2); align-items: center; margin: 0; padding: govuk-spacing(2) govuk-spacing(3); background: var(--app-level); color: var(--app-on); }
 .app-warning__meter { display: flex; gap: govuk-spacing(1); }
 .app-warning__meter > span { box-sizing: border-box; width: govuk-spacing(5); height: govuk-spacing(2); border: $govuk-border-width-form-element solid currentColor; border-radius: $app-hair * 2; }
@@ -401,7 +402,10 @@ $app-soft: map.get($app-palette, "tint-80");
 .app-now__tile--wide { grid-column: 1 / -1; }
 .app-now__head > *, .app-now__tile > *, .app-now__label > .app-tile { margin: 0; }
 .app-now__label { display: flex; gap: govuk-spacing(2); align-items: center; @include govuk-typography-weight-bold; }
-.app-now__tag { align-self: flex-start; padding: $app-hair * 2 govuk-spacing(2); border-radius: govuk-spacing(6); background: var(--app-level, #{$app-warning-level-1}); color: var(--app-on, #{govuk-functional-colour(text)}); @include govuk-typography-weight-bold; }
+// The level tag: its level's pair (.app-warning--<level>, above), scoped
+// as the panel's own text (.app-now .govuk-body-s, the hero's soft text)
+// and after it, so the pair wins.
+.app-now .app-now__tag { align-self: flex-start; padding: $app-hair * 2 govuk-spacing(2); border-radius: govuk-spacing(6); background: var(--app-level); color: var(--app-on); @include govuk-typography-weight-bold; }
 .app-now__value--empty { @include govuk-typography-weight-regular; }
 
 // The hero's search button (t390, Jakub): GOV.UK's button in the brand,
