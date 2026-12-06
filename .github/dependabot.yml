@@ -1,0 +1,47 @@
+# Dependency update PRs. Like every PR they need CI green, then the Tech
+# Lead merges after Jakub's OK (a merge to main deploys to production).
+version: 2
+updates:
+  - package-ecosystem: npm
+    # web/package.json is the only manifest.
+    directory: /web
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Europe/London
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: deps
+    ignore:
+      # Node 24 (CLAUDE.md, engines "24.x"): its types stay on 24.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+    groups:
+      # First match wins. react, react-dom and their types move together at
+      # every level, majors included: react-dom's peer range pins react.
+      react:
+        patterns:
+          - react
+          - react-dom
+          - "@types/react"
+          - "@types/react-dom"
+      # Every other minor and patch in one PR; each major its own PR.
+      minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Europe/London
+    commit-message:
+      prefix: ci
+    groups:
+      github-actions:
+        patterns:
+          - "*"
