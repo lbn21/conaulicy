@@ -8,8 +8,9 @@
 // name, scripts/lib/teryt.ts). It never writes places: waste zones map
 // streets by name, so a person reviews every change (docs/import.md,
 // "TERYT reload": the reload's dry run writes the review file). Retired
-// places (gone from TERYT, kept) are not ours any more here, and parts of a
-// town (SIMC RM 99) are skipped.
+// places (gone from TERYT, kept) are not ours any more here; parts of a
+// town (SIMC RM 99) and new squares and roundabouts (ULIC CECHA skwer,
+// rondo: no address, no bins) are skipped.
 //
 // TERYT: the full ULIC and SIMC files ("urzędowy" variant), downloaded once
 // per run from eTERYT's public page (an ASP.NET form: one GET, one POST
@@ -235,7 +236,7 @@ async function main() {
       "",
       table,
       "",
-      "D: new in TERYT. M: changed (name, CECHA, parent). U: gone from TERYT; a renamed street is a U plus a D (a new SYM_UL), so its page id changes. Reload with `npm run db:import -- --teryt <dir>`: its dry run writes etl/review/teryt/places.yaml (new places with their zones, retired ones with what replaced them) for a review PR; --apply only after it is merged, and never deletes a place (docs/import.md, „TERYT reload”).",
+      "D: new in TERYT. M: changed (name, CECHA, parent). U: gone from TERYT; a renamed street is a U plus a D (a new SYM_UL), so its page id changes. A new or renamed place goes live only once the ETL lists it: `--teryt` adds no place, it only takes the names of the ETL's streets from ULIC. Then reload with `npm run db:import -- --from <etl out> --teryt <dir>`: its dry run writes etl/review/teryt/places.yaml (new places with their zones, retired ones with what replaced them) for a review PR; --apply only after it is merged, and never deletes a place (docs/import.md, „TERYT reload”).",
       archived ? `\nArchived:${archived}` : "",
       process.env.ACTIONS_RUN_URL
         ? `\nRun: ${process.env.ACTIONS_RUN_URL}`

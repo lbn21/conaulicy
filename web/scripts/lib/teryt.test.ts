@@ -122,8 +122,7 @@ test("parts of a town (SIMC RM 99) are not reported; other localities and street
     {
       ...ulic[0],
       symUl: "99990",
-      cecha: "skwer",
-      nazwa1: "Nowy",
+      nazwa1: "Nowa",
       nazwa2: null,
     },
     {
@@ -141,5 +140,42 @@ test("parts of a town (SIMC RM 99) are not reported; other localities and street
     "D street 0000098-99991",
     "D locality 0605999",
     "D street 0972447-99990",
+  ]);
+});
+
+test("new squares and roundabouts (CECHA skwer, rondo) are not reported; other new streets and held ones are", () => {
+  const ours = oursFromTeryt(inScope(ulic), inScope(simc));
+  const town = ulic[0];
+  const street = (symUl: string, cecha: string) => ({
+    ...town,
+    symUl,
+    cecha,
+    nazwa1: `Nowa ${symUl}`,
+    nazwa2: null,
+  });
+  // Ours already holds a roundabout, which TERYT renamed.
+  ours.streets.push({
+    simc: town.simc,
+    symUl: "99980",
+    cecha: "rondo",
+    name: "Stare",
+  });
+  // TERYT now: the held roundabout renamed, a new square, a new
+  // roundabout, a new plac (with buildings) and a new street.
+  const ulicNow = [
+    ...ulic,
+    { ...street("99980", "rondo"), nazwa1: "Nowe" },
+    street("99990", "skwer"),
+    street("99991", "rondo"),
+    street("99992", "pl."),
+    street("99993", "ul."),
+  ];
+  const brief = terytDiff(ours, ulicNow, simc, TERCS).map(
+    (c) => `${c.code} ${c.id} ${c.what}`,
+  );
+  assert.deepEqual(brief, [
+    "D 0972447-99992 pl. Nowa 99992, Lubaczów",
+    "D 0972447-99993 ul. Nowa 99993, Lubaczów",
+    'M 0972447-99980 "rondo Stare" → "rondo Nowe", Lubaczów',
   ]);
 });

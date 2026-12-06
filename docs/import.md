@@ -141,7 +141,23 @@ Or Actions → import → Run workflow, mode `rollback`, `version` set.
 
 ## TERYT reload
 
-Places (streets, villages, village parts) change only through `npm run db:import -- --from <etl out> --teryt <dir>` (`web/scripts/import.ts`), run by hand after the TERYT check's issue, and only as reviewed (`web/scripts/lib/place-review.ts`):
+Places (streets, villages, village parts) change only through `npm run db:import -- --from <etl out> --teryt <dir>` (`web/scripts/import.ts`), run by hand after the TERYT check's issue, and only as reviewed (`web/scripts/lib/place-review.ts`).
+
+The places are the ETL output's (`--from`). `--teryt` adds none: it only gives each street the ETL already lists its CECHA, NAZWA_1 and NAZWA_2 from the ULIC files, by SIMC and SYM_UL, and leaves localities alone (`withTeryt`, `web/scripts/lib/import-data.ts`):
+
+```ts
+const streets = etl.streets.map((s) => {
+  const row = byId.get(`${stripPrefix(s.localityId)}-${s.teryt}`);
+  if (!row) {
+    errors.push(`streets: ${s.id} (SYM_UL ${s.teryt}) is not in TERYT ULIC`);
+    return s;
+  }
+  // …a name the ETL spelled differently is a warning, TERYT's wins
+  return { ...s, prefix: row.cecha, nazwa1: row.nazwa1, nazwa2: row.nazwa2 };
+});
+```
+
+So a street or locality the check reports as new (D) goes live only once the ETL lists it, in its waste zone. A renamed street (a U plus a D, a new SYM_UL) needs the ETL changed too: until then, its old SYM_UL is not in ULIC, and the import fails on that error.
 
 1. **Dry run (the default).** Besides the diff, it plans the places: **added** (each with the waste zone it gets from the ETL's zones: its own, its locality's or its village's, or `split`), **retired** (gone from the input) and **restored** (retired before, listed again). When there is any, it writes `etl/review/teryt/places.yaml` (`--review <file>` elsewhere): the plan with its sha256.
 2. **Review PR.** Commit that file on a branch and open a pull request. For each retired place, `replaced_by` is pre-filled only when exactly one new place in the same locality has exactly its name (a rename: TERYT gives a renamed street a new SYM_UL); anything less clear (a like name, two candidates) is `null` with its `candidates`, never guessed. Set `replaced_by` to the new id for a rename, leave `null` for a place that is gone. Merge = approve.
@@ -153,4 +169,4 @@ What `--apply` never does, and what blocks it:
 - **Retiring over 10% of the current places at once** blocks `--apply` (a broken TERYT file or ETL looks like this); after checking, `--allow-mass-retire`.
 - A merged review that names a `replaced_by` which is no current place blocks it.
 
-`npm run db:redirect` (`web/scripts/place-redirect.ts`) records a rename found after the reload: it sets a retired place's `replaced_by` (or, for an id deleted before places were kept, a `place_redirects` row), then publishes the snapshot. The TERYT check (`web/scripts/check-teryt.ts`) compares only current places with TERYT, and skips the localities TERYT gives as parts of a town (SIMC `RM` 99, część miasta): no place of ours, so never a change to review. Streets are all compared, those of such a part included.
+`npm run db:redirect` (`web/scripts/place-redirect.ts`) records a rename found after the reload: it sets a retired place's `replaced_by` (or, for an id deleted before places were kept, a `place_redirects` row), then publishes the snapshot. The TERYT check (`web/scripts/check-teryt.ts`) compares only current places with TERYT, and skips the localities TERYT gives as parts of a town (SIMC `RM` 99, część miasta): no place of ours, so never a change to review. Streets are all compared, those of such a part included, except new squares and roundabouts: a ULIC street that is not ours and whose CECHA is `skwer` or `rondo` is never reported (`terytDiff`, `web/scripts/lib/teryt.ts`, by CECHA only, through `UNLISTED_PREFIXES` in `web/lib/places.ts`, which keeps them out of search for the same reason). Nobody lives there, so they have no bins and get no waste zone, and with no zone the reload could never add one (a new place without a waste zone blocks `--apply`, above). A `plac` is reported, because squares can have buildings. A square or roundabout we already hold is compared like any street.
