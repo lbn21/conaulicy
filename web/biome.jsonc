@@ -1,0 +1,71 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "ignoreUnknown": true,
+    "includes": [
+      "**",
+      "!node_modules",
+      "!.next",
+      "!dist",
+      "!build",
+      "!lib/config.generated.ts"
+    ]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended"
+    },
+    "domains": {
+      "next": "recommended",
+      "react": "recommended"
+    }
+  },
+  "overrides": [
+    {
+      // Sass: GOV.UK Frontend's functions come from its modules (@use), which
+      // Biome does not resolve, so it calls them unknown.
+      "includes": ["**/*.scss"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUnknownFunction": {
+              "level": "error",
+              "options": {
+                "ignore": [
+                  "govuk-colour",
+                  "govuk-functional-colour",
+                  "govuk-spacing"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      // One rule per line by design, under check-own-css's line cap
+      // (scripts/check-own-css.mjs); Biome's formatter puts each declaration
+      // on its own line.
+      "includes": ["app/site.scss"],
+      "formatter": { "enabled": false }
+    }
+  ],
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  }
+}

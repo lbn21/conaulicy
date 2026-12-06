@@ -1,4 +1,4 @@
-import { outageDetails } from "@/components/outage-page";
+import { OutageDetails } from "@/components/outage-page";
 import { fromTo } from "@/components/rows/when";
 import { hoursRow, type OutagePage } from "@/lib/outage-view";
 import { waterCalendarHref } from "@/lib/water-ics";
@@ -66,4 +66,6 @@ function waterPage(data: Water): OutagePage {
 }
 
 /** The subpage's body, under its heading (components/module-page.tsx Subpage). */
-export const WaterDetails = outageDetails(waterPage);
+export function WaterDetails({ data }: { data: Water }) {
+  return <OutageDetails page={waterPage(data)} />;
+}

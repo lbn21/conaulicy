@@ -5,7 +5,7 @@
 // order live in lib/address-routes.ts, so the unit tests can read them
 // without Next.js; this registry must list exactly those.
 import type { ReactNode } from "react";
-import { outageDetails } from "@/components/outage-page";
+import { PowerDetails } from "@/components/outage-page";
 import { indexedPlace, WasteBody } from "@/components/place-page";
 import { OutageRow } from "@/components/rows/outage";
 import { WasteRow } from "@/components/rows/smieci";
@@ -28,7 +28,6 @@ import {
   POWER_SUBJECT,
   type Power,
   powerNotices,
-  powerPage,
   powerSources,
   powerUpcoming,
 } from "@/lib/power-module";
@@ -186,7 +185,7 @@ const prad: Module<Power> = {
   changedAt: (data) => data.changedAt,
   cadence: "live",
   description: (place) => outageDescription(prad.topic, place, PGE_GENITIVE),
-  Details: outageDetails(powerPage),
+  Details: PowerDetails,
 };
 
 // IMGW's warnings for the powiat (all our gminas lie in one), on the
