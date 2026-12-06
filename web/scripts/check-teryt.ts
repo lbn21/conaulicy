@@ -8,7 +8,8 @@
 // name, scripts/lib/teryt.ts). It never writes places: waste zones map
 // streets by name, so a person reviews every change (docs/import.md,
 // "TERYT reload": the reload's dry run writes the review file). Retired
-// places (gone from TERYT, kept) are not ours any more here.
+// places (gone from TERYT, kept) are not ours any more here, and parts of a
+// town (SIMC RM 99) are skipped.
 //
 // TERYT: the full ULIC and SIMC files ("urzędowy" variant), downloaded once
 // per run from eTERYT's public page (an ASP.NET form: one GET, one POST

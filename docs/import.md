@@ -153,4 +153,4 @@ What `--apply` never does, and what blocks it:
 - **Retiring over 10% of the current places at once** blocks `--apply` (a broken TERYT file or ETL looks like this); after checking, `--allow-mass-retire`.
 - A merged review that names a `replaced_by` which is no current place blocks it.
 
-`npm run db:redirect` (`web/scripts/place-redirect.ts`) records a rename found after the reload: it sets a retired place's `replaced_by` (or, for an id deleted before places were kept, a `place_redirects` row), then publishes the snapshot. The TERYT check (`web/scripts/check-teryt.ts`) compares only current places with TERYT.
+`npm run db:redirect` (`web/scripts/place-redirect.ts`) records a rename found after the reload: it sets a retired place's `replaced_by` (or, for an id deleted before places were kept, a `place_redirects` row), then publishes the snapshot. The TERYT check (`web/scripts/check-teryt.ts`) compares only current places with TERYT, and skips the localities TERYT gives as parts of a town (SIMC `RM` 99, część miasta): no place of ours, so never a change to review. Streets are all compared, those of such a part included.

@@ -125,8 +125,9 @@ export function oursFromTeryt(ulic: UlicRow[], simc: SimcRow[]): Ours {
 
 /**
  * Every difference between our places and TERYT, for the gminy `tercs`
- * (TERYT rows outside them are ignored), by id. Never applied: a person
- * reviews it (waste zones map streets by name).
+ * (TERYT rows outside them are ignored), by id; localities TERYT gives as
+ * parts of a town (SIMC RM 99) are skipped, their streets are not. Never
+ * applied: a person reviews it (waste zones map streets by name).
  */
 export function terytDiff(
   ours: Ours,
@@ -142,7 +143,13 @@ export function terytDiff(
   const ourLocalities = new Map(
     ours.localities.filter(inScope).map((l) => [l.simc, l]),
   );
+  // Parts of a town (RM 99, część miasta) are no places of ours: never
+  // reported, by TERYT's RM. Their streets, if any, still are.
+  const townParts = new Set(
+    [...localities.values()].filter((r) => r.rm === "99").map((r) => r.simc),
+  );
   for (const [id, l] of ourLocalities) {
+    if (townParts.has(id)) continue;
     const row = localities.get(id);
     if (!row) {
       changes.push({ code: "U", kind: "locality", id, what: l.name });
@@ -164,7 +171,7 @@ export function terytDiff(
       });
   }
   for (const [id, row] of localities) {
-    if (!ourLocalities.has(id))
+    if (!ourLocalities.has(id) && !townParts.has(id))
       changes.push({ code: "D", kind: "locality", id, what: row.name });
   }
 
