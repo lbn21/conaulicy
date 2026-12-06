@@ -7,7 +7,7 @@ A free site for Lubaczów residents: type your street, see what is coming at you
 - Next.js 16 (App Router), React 19, TypeScript.
 - Styling: `govuk-frontend` (Sass) only. No Tailwind, PostCSS or other CSS framework (`check-own-css` enforces it).
 - Biome for lint and format (no ESLint, no Prettier).
-- Node 24. Latest stable versions only: no canary, beta or rc.
+- Node 24. Latest stable versions only: no canary, beta or rc. Dependabot (`.github/dependabot.yml`) opens update PRs every Monday: npm's minors and patches in one, each major alone (React's packages together), GitHub Actions in one; merged as any PR.
 - Vercel, functions region `fra1`. Always pass `--scope gdzie-zamieszkac`.
 - Layout: `web/` (Next.js app; importers in `web/scripts/import.ts` and `web/scripts/import/`, `docs/import.md`; the database client and schema, the import's side only, in `web/db/`), `etl/` (config and review data, no code), `docs/`, `design/`.
 
