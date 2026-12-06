@@ -12,7 +12,8 @@
 //
 // Work happens only when an input changed. The key is a hash of INPUTS (the
 // palette, the logo geometry, the SVG templates, this script) and the
-// renderer's version. Same key as the files in place (.brand-assets-key):
+// renderers' versions (next/og draws the PNGs, fontkit outlines the card's
+// text). Same key as the files in place (.brand-assets-key):
 // skipped. Otherwise the
 // files come from .next/cache/brand-assets/<key>/ (kept between builds by
 // Vercel, and by CI's actions/cache on the same inputs), or are drawn and
@@ -33,6 +34,7 @@ import path from "node:path";
 import * as fontkit from "fontkit";
 import { ImageResponse } from "next/og.js";
 import { createElement as h } from "react";
+import { inkedGlyphs } from "../lib/glyph-ink.ts";
 import { GOVUK_FUNCTIONAL } from "../lib/govuk-colours.ts";
 import {
   LOGO_HEIGHT,
@@ -57,6 +59,7 @@ export const INPUTS = [
   "lib/brand/favicon-32.svg",
   "lib/brand/og.svg",
   "lib/share-card.ts",
+  "lib/glyph-ink.ts",
   "assets/fonts/AtkinsonHyperlegibleNext-Regular.ttf",
   "assets/fonts/AtkinsonHyperlegibleNext-Bold.ttf",
   "scripts/brand-assets.ts",
@@ -123,22 +126,17 @@ type OgLine = {
 
 /** A line's glyphs at 1 unit per em, their ink box and advance. */
 function shaped(line: OgLine) {
-  const run = line.font.layout(line.text);
   const upm = line.font.unitsPerEm;
-  let x = 0;
   const ink = { minX: Infinity, maxX: -Infinity, minY: 0, maxY: 0 };
-  const glyphs = run.glyphs.map((glyph, i) => {
-    const at = x;
+  // Spaces left out: no outline to draw, no ink (lib/glyph-ink.ts).
+  const glyphs = inkedGlyphs(line.font, line.text);
+  for (const { glyph, at } of glyphs) {
     const box = glyph.path.bbox;
-    if (Number.isFinite(box.minX)) {
-      ink.minX = Math.min(ink.minX, (at + box.minX) / upm);
-      ink.maxX = Math.max(ink.maxX, (at + box.maxX) / upm);
-      ink.minY = Math.min(ink.minY, box.minY / upm);
-      ink.maxY = Math.max(ink.maxY, box.maxY / upm);
-    }
-    x += run.positions[i].xAdvance;
-    return { glyph, at };
-  });
+    ink.minX = Math.min(ink.minX, (at + box.minX) / upm);
+    ink.maxX = Math.max(ink.maxX, (at + box.maxX) / upm);
+    ink.minY = Math.min(ink.minY, box.minY / upm);
+    ink.maxY = Math.max(ink.maxY, box.maxY / upm);
+  }
   return { glyphs, ink, upm, xHeight: line.font.xHeight / upm };
 }
 
@@ -345,7 +343,11 @@ export function brandAssetsKey(): string {
   const next = createRequire(path.join(ROOT, "package.json"))(
     "next/package.json",
   ).version;
-  hash.update(`next ${next}\n`);
+  // fontkit 3 exports no package.json: read from its folder.
+  const outliner = JSON.parse(
+    readFileSync(path.join(ROOT, "node_modules/fontkit/package.json"), "utf8"),
+  ).version;
+  hash.update(`next ${next}\nfontkit ${outliner}\n`);
   for (const input of INPUTS)
     hash.update(`${input}\n`).update(readFileSync(path.join(ROOT, input)));
   return hash.digest("hex").slice(0, 16);

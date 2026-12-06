@@ -7,6 +7,7 @@ import { SITE_URL } from "@/lib/config.generated";
 import { readableInk } from "@/lib/contrast";
 import { pdfPage } from "@/lib/data-pages";
 import { dayLabel, dayParts, monthTitle } from "@/lib/dates";
+import { inkedGlyphs } from "@/lib/glyph-ink";
 import { GOVUK_COLOUR, GOVUK_FUNCTIONAL } from "@/lib/govuk-colours";
 import { LOCALE } from "@/lib/locale";
 import {
@@ -339,7 +340,10 @@ function drawLogo(doc: PDFKit.PDFDocument, x: number, y: number, h: number) {
   doc.restore();
 }
 
-/** A TTF file's one font, read with fontkit (PDFKit's own font reader). */
+/**
+ * A TTF file's one font, read with fontkit, PDFKit's font reader (PDFKit
+ * keeps its own copy, nested: next.config.ts).
+ */
 function fontOf(file: Buffer): Font {
   const font = create(file);
   if ("fonts" in font) throw new Error("A font collection, not one font");
@@ -365,15 +369,13 @@ function inkOf(
   text: string,
 ): { above: number; below: number; left: number; right: number } {
   const face = FACES[font];
-  const run = face.layout(text);
-  const boxes = run.glyphs.map((glyph) => glyph.bbox);
+  const inked = inkedGlyphs(face, text);
+  const boxes = inked.map(({ glyph }) => glyph.bbox);
   const scale = size / face.unitsPerEm;
-  let x = 0;
-  const xs = run.glyphs.map((glyph, i) => {
-    const at = [x + glyph.bbox.minX, x + glyph.bbox.maxX];
-    x += run.positions[i].xAdvance;
-    return at;
-  });
+  const xs = inked.map(({ glyph, at }) => [
+    at + glyph.bbox.minX,
+    at + glyph.bbox.maxX,
+  ]);
   return {
     above: Math.max(0, ...boxes.map((box) => box.maxY)) * scale,
     below: -Math.min(0, ...boxes.map((box) => box.minY)) * scale,
