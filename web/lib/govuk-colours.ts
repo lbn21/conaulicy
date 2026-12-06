@@ -1,4 +1,4 @@
-// GOV.UK Frontend 6.5.1's own colours, for what is drawn outside its Sass:
+// GOV.UK Frontend 6.6.0's own colours, for what is drawn outside its Sass:
 // the PDF, the web app manifest and the contrast check. Its brand-blue roles
 // are ours instead (ROLES in lib/palette.ts). Values as govuk-colour() gives
 // them; the Sass uses GOV.UK's own.

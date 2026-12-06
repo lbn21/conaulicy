@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { Badge } from "@/components/badge";
 import { DayWord } from "@/components/day-word";
 import { Parts } from "@/components/parts";
@@ -10,6 +9,7 @@ import {
 } from "@/components/subpage-parts";
 import type { Part } from "@/lib/hub";
 import type { OutagePage } from "@/lib/outage-view";
+import { type Power, powerPage } from "@/lib/power-module";
 
 // An outages subpage's body (/adres/<id>/woda, /prad; lib/modules.ts),
 // under ModuleMain's breadcrumbs, in the subpages' one layout
@@ -128,14 +128,7 @@ export function OutageDetails({ page }: { page: OutagePage }) {
   );
 }
 
-/**
- * A module's subpage body (Module.Details) from its data: `page` fills the
- * one shape (lib/outage-view.ts).
- */
-export function outageDetails<D>(
-  page: (data: D) => OutagePage,
-): (props: { data: D }) => ReactNode {
-  return function Details({ data }) {
-    return <OutageDetails page={page(data)} />;
-  };
+/** Power's subpage body (Module.Details), under its heading. */
+export function PowerDetails({ data }: { data: Power }) {
+  return <OutageDetails page={powerPage(data)} />;
 }

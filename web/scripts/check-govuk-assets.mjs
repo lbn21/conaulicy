@@ -4,7 +4,7 @@
 // - the GDS Transport typeface (files or @font-face),
 // - the crown or the GOV.UK logotype, or a copied govuk-frontend assets/ folder,
 // - GOV.UK's brand-blue family in the compiled CSS (hex or rgb()), except
-//   inside .govuk-button--inverse rules: govuk-frontend 6.5.1 hard-codes the
+//   inside .govuk-button--inverse rules: govuk-frontend 6.6.0 hard-codes the
 //   inverse button's hover and shadow as blue (button/_mixin.scss), with no
 //   setting. We never use that button (check-own-css fails on the class), so
 //   the blue ships in an unused rule only.
@@ -12,7 +12,7 @@
 //   (.autocomplete__option--focused / :hover), which its unchanged CSS paints
 //   in brand blue. site.scss overrides that colour with the brand role, and
 //   this check fails unless the override is in the compiled CSS.
-// - except in the plain .govuk-tag rule: govuk-frontend 6.5.1 hard-codes the
+// - except in the plain .govuk-tag rule: govuk-frontend 6.6.0 hard-codes the
 //   default tag as blue (tag/_mixin.scss), with no setting. Every tag we
 //   render has a colour modifier (check-own-css fails on one without), so
 //   the blue is always overridden and never shown (IMGW's level tags).
@@ -31,7 +31,7 @@ import { walk } from "./lib/files.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const SCAN = [".next/static", "public"];
-// GOV.UK Frontend 6.5.1's blue group: primary, tints, shades.
+// GOV.UK Frontend 6.6.0's blue group: primary, tints, shades.
 const BLUE = [
   "1d70b8",
   "5694ca",

@@ -9,6 +9,16 @@ import {
 import { ALL_PLACES } from "@/lib/static-pages";
 import { SITE_TOPICS } from "@/lib/topics";
 
+// Every place alike: one without a waste schedule still has its page,
+// its water and IMGW's warnings.
+function Place({ place }: { place: ListedPlace }) {
+  return (
+    <Link href={placePath(place.id)} className="govuk-link">
+      {place.label}
+    </Link>
+  );
+}
+
 /**
  * /ulice's page (app/ulice/page.tsx), from its list: the band, then the
  * town's streets by first letter (Polish order), then the villages, each a
@@ -16,14 +26,6 @@ import { SITE_TOPICS } from "@/lib/topics";
  */
 export function AllPlaces({ list }: { list: PlaceList }) {
   const town = list.townId ? localityAnchor(list.townId) : undefined;
-  // Every place alike: one without a waste schedule still has its page,
-  // its water and IMGW's warnings.
-  const Place = ({ place }: { place: ListedPlace }) => (
-    <Link href={placePath(place.id)} className="govuk-link">
-      {place.label}
-    </Link>
-  );
-
   return (
     <PageFrame
       title={ALL_PLACES.text}
