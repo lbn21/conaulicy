@@ -341,8 +341,8 @@ function drawLogo(doc: PDFKit.PDFDocument, x: number, y: number, h: number) {
 }
 
 /**
- * A TTF file's one font, read with fontkit, PDFKit's font reader (PDFKit
- * keeps its own copy, nested: next.config.ts).
+ * A TTF file's one font, read with fontkit, PDFKit's font reader (the same
+ * copy: next.config.ts).
  */
 function fontOf(file: Buffer): Font {
   const font = create(file);

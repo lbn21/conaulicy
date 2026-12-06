@@ -26,9 +26,8 @@ const nextConfig: NextConfig = {
   // node_modules package instead of being bundled. Costs about 0.45 KB in the
   // shared Turbopack client runtime; bundling works today only because the
   // route never loads a standard font. fontkit, which the PDF route also
-  // measures ink with (lib/glyph-ink.ts), is loaded as a package too: ours
-  // (3) at the top of node_modules, PDFKit's own (2) nested under it, one
-  // layout for every glyph of the two TTFs.
+  // measures ink with (lib/glyph-ink.ts), is loaded as a package too: one
+  // copy (3), ours and PDFKit's.
   serverExternalPackages: ["pdfkit", "fontkit"],
   // Every page and file is prerendered whole at build, with
   // generateStaticParams and dynamicParams = false on every dynamic
