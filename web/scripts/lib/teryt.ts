@@ -9,7 +9,7 @@
 //   every locality, a different one on a rename or another CECHA;
 // - the full name is CECHA + NAZWA_2 + NAZWA_1 (lib/places.ts terytName).
 
-import { terytName } from "../../lib/places.ts";
+import { terytName, UNLISTED_PREFIXES } from "../../lib/places.ts";
 
 export type UlicRow = {
   /** TERC of the gmina: WOJ POW GMI RODZ_GMI, e.g. "1809011". */
@@ -126,8 +126,9 @@ export function oursFromTeryt(ulic: UlicRow[], simc: SimcRow[]): Ours {
 /**
  * Every difference between our places and TERYT, for the gminy `tercs`
  * (TERYT rows outside them are ignored), by id; localities TERYT gives as
- * parts of a town (SIMC RM 99) are skipped, their streets are not. Never
- * applied: a person reviews it (waste zones map streets by name).
+ * parts of a town (SIMC RM 99) are skipped, their streets are not, and so
+ * are new squares and roundabouts (CECHA skwer, rondo). Never applied: a
+ * person reviews it (waste zones map streets by name).
  */
 export function terytDiff(
   ours: Ours,
@@ -182,8 +183,12 @@ export function terytDiff(
       .filter((s) => ourLocalities.has(s.simc))
       .map((s) => [streetId(s), s]),
   );
+  // A new square or roundabout (CECHA skwer, rondo; not plac, which has
+  // buildings) has no address, so no bins and no waste zone: never
+  // reported, by TERYT's CECHA (UNLISTED_PREFIXES, kept out of search for
+  // the same reason). One we already hold is compared as any street.
   const added = [...streets.values()].filter(
-    (r) => !ourStreets.has(streetId(r)),
+    (r) => !ourStreets.has(streetId(r)) && !UNLISTED_PREFIXES.includes(r.cecha),
   );
   const full = (cecha: string, text: string) => `${cecha} ${text}`;
   for (const [id, s] of ourStreets) {
