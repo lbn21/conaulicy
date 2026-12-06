@@ -13,7 +13,7 @@ const luminance = (hex: string) => {
 };
 
 test("GOV.UK's method on #1d70b8 gives GOV.UK's blue group", () => {
-  // govuk-frontend 6.5.1, settings/_colours-palette--internal.scss.
+  // govuk-frontend 6.6.0, settings/_colours-palette--internal.scss.
   assert.deepEqual(group("#1d70b8"), {
     primary: "#1d70b8",
     "tint-25": "#5694ca",
