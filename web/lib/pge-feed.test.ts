@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo, Socket } from "node:net";
-import { test } from "node:test";
+import { mock, test } from "node:test";
+import { Agent } from "undici";
 import { FetchFailure } from "./live-cron.ts";
 import {
   fetchOutages,
@@ -503,22 +504,25 @@ async function perConnection(bad: number) {
   };
 }
 
-/** The real fetch, recording each try's dispatcher. */
+/**
+ * The real fetch, recording each try's dispatcher (what fetch is given) and
+ * each agent destroyed (Agent's destroy, spied on until `restore`).
+ */
 function recordingFetch() {
-  const dispatchers: Array<{ destroyed: boolean }> = [];
+  const dispatchers: unknown[] = [];
   const get = ((input: string | URL, init?: RequestInit) => {
-    dispatchers.push(
-      (init as { dispatcher: { destroyed: boolean } }).dispatcher,
-    );
+    dispatchers.push((init as { dispatcher: unknown }).dispatcher);
     return fetch(input, init);
   }) as typeof fetch;
-  return { get, dispatchers };
+  const destroy = mock.method(Agent.prototype, "destroy");
+  const destroyed = () => destroy.mock.calls.map((call) => call.this as Agent);
+  return { get, dispatchers, destroyed, restore: () => destroy.mock.restore() };
 }
 
 test("fetch: each try over its own connection, so a bad one is left behind", async () => {
   for (const bad of [1, 2]) {
     const pge = await perConnection(bad);
-    const { get, dispatchers } = recordingFetch();
+    const { get, dispatchers, destroyed, restore } = recordingFetch();
     try {
       const feed = await fetchOutages(pge.url, {
         fetch: get,
@@ -534,9 +538,11 @@ test("fetch: each try over its own connection, so a bad one is left behind", asy
         Array.from({ length: bad + 1 }, (_, i) => i),
       );
       assert.equal(new Set(dispatchers).size, bad + 1);
-      assert.ok(dispatchers.every((d) => d.destroyed));
+      assert.equal(new Set(destroyed()).size, bad + 1);
+      assert.ok(destroyed().every((agent) => agent.destroyed));
       await pge.drained();
     } finally {
+      restore();
       await pge.close();
     }
   }
@@ -544,7 +550,7 @@ test("fetch: each try over its own connection, so a bad one is left behind", asy
 
 test("fetch: every connection bad, the cap; each try's agent destroyed, none left open", async () => {
   const pge = await perConnection(Number.POSITIVE_INFINITY);
-  const { get, dispatchers } = recordingFetch();
+  const { get, dispatchers, destroyed, restore } = recordingFetch();
   const { lines, log } = logger();
   try {
     await assert.rejects(
@@ -561,9 +567,12 @@ test("fetch: every connection bad, the cap; each try's agent destroyed, none lef
     );
     assert.equal(lines.at(-1)?.pge, "http-error");
     assert.equal(lines.at(-1)?.attempts, MAX_TRIES);
-    assert.ok(dispatchers.every((d) => d.destroyed));
+    assert.equal(new Set(dispatchers).size, MAX_TRIES);
+    assert.equal(new Set(destroyed()).size, MAX_TRIES);
+    assert.ok(destroyed().every((agent) => agent.destroyed));
     await pge.drained();
   } finally {
+    restore();
     await pge.close();
   }
 });

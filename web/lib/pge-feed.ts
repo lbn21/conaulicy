@@ -3,7 +3,7 @@
 // written by lib/pge-cron.ts, read by the pages through lib/live-store.ts).
 // Format, area, times, limits and terms: docs/data/pge.md. No Next.js
 // imports, so the unit tests run it as is.
-import { Agent } from "undici";
+import { Agent, Dispatcher1Wrapper } from "undici";
 import { isoWithOffset, warsawToIso } from "./dates.ts";
 import { FetchFailure } from "./live-cron.ts";
 import type { ZukPlaces } from "./zuk-resolve.ts";
@@ -199,10 +199,10 @@ export function ours(
  * error with what PGE answered ("http-error"). `attempts`: the tries the
  * list took. The token goes only in its header: never in a message.
  *
- * Each try opens its own connection (its own undici Agent, no keep-alive,
- * destroyed when the try ends): PGE's load balancer picks a node per
- * connection, so a retry over a pooled one would reach the same bad node
- * (docs/data/pge.md).
+ * Each try opens its own connection (its own undici Agent, HTTP/1.1, no
+ * keep-alive, destroyed when the try ends): PGE's load balancer picks a
+ * node per connection, so a retry over a pooled one would reach the same
+ * bad node (docs/data/pge.md).
  */
 export async function fetchOutages(
   url: string,
@@ -226,7 +226,7 @@ export async function fetchOutages(
   if (!token) throw new FetchFailure("auth-error", "PGE: no token");
   /** One try over `dispatcher`: the feed, or what to log before the next. */
   const once = async (
-    dispatcher: Agent,
+    dispatcher: Dispatcher1Wrapper,
     attempt: number,
     last: boolean,
   ): Promise<PgeFeed | { retry: Record<string, unknown> }> => {
@@ -264,13 +264,19 @@ export async function fetchOutages(
   };
   for (let attempt = 1; ; attempt++) {
     const delay = RETRY_DELAYS_MS[attempt - 1];
-    // Its own connection, never kept alive, gone before the wait.
-    const dispatcher = new Agent({ pipelining: 0 });
+    // Its own connection, never kept alive, gone before the wait. HTTP/1.1
+    // only, as before undici 8; Node's own fetch speaks the old handler API,
+    // so the agent goes to it through undici's Dispatcher1Wrapper.
+    const agent = new Agent({ pipelining: 0, allowH2: false });
     let result: Awaited<ReturnType<typeof once>>;
     try {
-      result = await once(dispatcher, attempt, delay === undefined);
+      result = await once(
+        new Dispatcher1Wrapper(agent),
+        attempt,
+        delay === undefined,
+      );
     } finally {
-      await dispatcher.destroy().catch(() => {});
+      await agent.destroy().catch(() => {});
     }
     if (!("retry" in result)) return { ...result, attempts: attempt };
     log({ pge: "retry", attempt, ...result.retry });
