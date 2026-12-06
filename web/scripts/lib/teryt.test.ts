@@ -91,3 +91,55 @@ test("place rows: our gminy only, by id, with kind and parent, streets with CECH
     ],
   });
 });
+
+test("parts of a town (SIMC RM 99) are not reported; other localities and streets are", () => {
+  const ours = oursFromTeryt(inScope(ulic), inScope(simc));
+  const town = simc[0];
+  const part = (id: string, name: string) => ({
+    ...town,
+    simc: id,
+    name,
+    rm: "99",
+    parent: null,
+  });
+  // Ours already holds one part of the town, under another name and parent.
+  ours.localities.push({
+    terc: town.terc,
+    simc: "0000099",
+    name: "Old",
+    parent: town.simc,
+  });
+  // TERYT now: two new parts of the town (one with a street), the held one
+  // renamed and moved, a new village, a new street in the town.
+  const simcNow = [
+    ...simc,
+    part("0000098", "New part"),
+    part("0000099", "Renamed part"),
+    { ...simc[1], simc: "0605999", name: "Nowa", parent: null },
+  ];
+  const ulicNow = [
+    ...ulic,
+    {
+      ...ulic[0],
+      symUl: "99990",
+      cecha: "skwer",
+      nazwa1: "Nowy",
+      nazwa2: null,
+    },
+    {
+      ...ulic[0],
+      simc: "0000098",
+      symUl: "99991",
+      nazwa1: "Boczna",
+      nazwa2: null,
+    },
+  ];
+  const brief = terytDiff(ours, ulicNow, simcNow, TERCS).map(
+    (c) => `${c.code} ${c.kind} ${c.id}`,
+  );
+  assert.deepEqual(brief, [
+    "D street 0000098-99991",
+    "D locality 0605999",
+    "D street 0972447-99990",
+  ]);
+});
