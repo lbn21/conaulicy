@@ -16,11 +16,7 @@ const WAIT_MS = 65_000;
 
 /** What the site did: revalidated, deployed, nothing, or not asked. */
 export type RevalidateAction =
-  | "revalidate"
-  | "deploy"
-  | "deploy-pending"
-  | "none"
-  | "skipped";
+  "revalidate" | "deploy" | "deploy-pending" | "none" | "skipped";
 
 /** configured: the caller's site.url when it has loaded the config already. */
 export async function revalidate(

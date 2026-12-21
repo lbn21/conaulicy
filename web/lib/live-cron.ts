@@ -11,8 +11,7 @@ import "server-only";
 
 /** checked: the feed was fetched and read, and the file holds it. */
 export type LiveRunSummary =
-  | { checked: true; changed: boolean }
-  | { error: string };
+  { checked: true; changed: boolean } | { error: string };
 
 /** A feed as its file keeps it: when it was fetched, our items. */
 type LiveFeed = { fetchedAt: string; items: unknown[] };

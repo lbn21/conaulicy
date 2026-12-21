@@ -235,8 +235,7 @@ export const MODULES: { [K in ModuleId]: Module<ModuleData[K]> } = {
  * (/adres/<id>/woda), or the whole area's (/woda, /prad).
  */
 export type Scope =
-  | "area"
-  | { place: Pick<PlaceView, "name" | "label" | "title"> };
+  "area" | { place: Pick<PlaceView, "name" | "label" | "title"> };
 
 /**
  * A module's page's h1, in two parts: its topic, then its scope, so the
