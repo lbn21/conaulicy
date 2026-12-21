@@ -20,7 +20,7 @@
 //
 // Runs against `next start` on the current build.
 import { GMINA_OUTAGE_PAGES, STATIC_PAGES } from "../../lib/static-pages.ts";
-import { notFoundAt, ROUTES } from "../lib/server.mjs";
+import { checkNotFound, ROUTES } from "../lib/server.mjs";
 
 const SITE = "https://conaulicy.pl";
 const GMINA = GMINA_OUTAGE_PAGES.map(({ path }) => path);
@@ -45,8 +45,7 @@ export async function check(server, failures) {
     // An unknown address: a 404 on its first answer (notFoundAt,
     // scripts/lib/server.mjs), then checked as any page.
     if (status === 404 && path.startsWith("/adres/")) {
-      const wrong = await notFoundAt(`${server.origin}${path}`);
-      if (wrong) failures.push(`${path}: ${wrong}`);
+      await checkNotFound(server, path, failures);
     }
     const response = await fetch(`${server.origin}${path}`);
     const html = await response.text();

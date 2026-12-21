@@ -23,11 +23,7 @@ import { placeSetOf } from "./dataset-views.ts";
 // - The hook missing then: an error, so the import fails loudly.
 
 export type SyncAction =
-  | "none"
-  | "revalidate"
-  | "deploy"
-  | "deploy-pending"
-  | "deploy-missing-hook";
+  "none" | "revalidate" | "deploy" | "deploy-pending" | "deploy-missing-hook";
 
 /**
  * The deploy request's marker in the private Blob store, read from its

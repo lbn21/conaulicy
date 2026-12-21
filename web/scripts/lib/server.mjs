@@ -185,6 +185,15 @@ export async function notFoundAt(url) {
 }
 
 /**
+ * notFoundAt on the server's path: what failed, if anything, pushed to
+ * failures under label (the path, unless the caller names it otherwise).
+ */
+export async function checkNotFound(server, path, failures, label = path) {
+  const wrong = await notFoundAt(`${server.origin}${path}`);
+  if (wrong) failures.push(`${label}: ${wrong}`);
+}
+
+/**
  * The page's <main> and ids, as the browser has them (a Playwright page):
  * how many visible <main> there are, how many elements are #main-content
  * (the skip link's target, components/skip-target.tsx) and whether the
