@@ -69,7 +69,7 @@ jobs:
           # pdftoppm renders a gmina PDF to the PNG Grok reads.
           command -v pdftoppm || (sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils)
 
-      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         if: inputs.mode == 'apply'
         with:
           role-to-assume: ${{ steps.config.outputs.role }}
