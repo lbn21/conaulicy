@@ -50,7 +50,7 @@
     "@leeoniya/ufuzzy": "1.0.19",
     "@neondatabase/serverless": "1.2.2",
     "@vercel/analytics": "2.0.1",
-    "@vercel/blob": "2.9.0",
+    "@vercel/blob": "3.0.0",
     "accessible-autocomplete": "3.0.2",
     "drizzle-orm": "0.45.4",
     "fontkit": "3.0.0",
