@@ -21,7 +21,7 @@
 // Runs against `next start` on the current build and the CI fixture.
 import { matcher } from "../../lib/search.ts";
 import { placeTarget } from "../../lib/search-submit.ts";
-import { notFoundAt, searchIndexOf } from "../lib/server.mjs";
+import { checkNotFound, searchIndexOf } from "../lib/server.mjs";
 
 const STREET = "/adres/0972447-00470";
 const RENAMED = "/adres/0972447-99999";
@@ -146,8 +146,7 @@ export async function check(server, failures) {
   for (const [method, path, status, clean, ua] of CASES) {
     // An unknown address: notFoundAt's rule (scripts/lib/server.mjs).
     if (status === 404 && path.startsWith("/adres/")) {
-      const wrong = await notFoundAt(`${server.origin}${path}`);
-      if (wrong) failures.push(`${method} ${path}: ${wrong}`);
+      await checkNotFound(server, path, failures, `${method} ${path}`);
       continue;
     }
     const response = await fetch(`${server.origin}${path}`, {

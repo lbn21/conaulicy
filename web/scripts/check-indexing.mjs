@@ -38,8 +38,8 @@ import { fixtureDataset } from "../lib/dataset-fixture.ts";
 import { todayInWarsaw } from "../lib/dates.ts";
 import { GMINA_OUTAGE_PAGES, STATIC_PAGES } from "../lib/static-pages.ts";
 import {
+  checkNotFound,
   finish,
-  notFoundAt,
   ROUTES,
   searchIndexOf,
   startServer,
@@ -286,10 +286,7 @@ try {
     }
     // An unknown address: a 404 on its first answer (notFoundAt,
     // scripts/lib/server.mjs), then the whole page below.
-    if (path.startsWith("/adres/")) {
-      const wrong = await notFoundAt(`${server.origin}${path}`);
-      if (wrong) failures.push(`${path}: ${wrong}`);
-    }
+    if (path.startsWith("/adres/")) await checkNotFound(server, path, failures);
     const response = await fetch(`${server.origin}${path}`, {
       redirect: "manual",
     });

@@ -49,6 +49,13 @@ const places = (streets: PlaceRow[]) => ({
   streets,
   localities: [town, village],
 });
+// The third street renamed: gone, and one new street of its name listed.
+const renamePlan = () => {
+  const renamed = street("19999", "Testowa 3");
+  const next = [...STREETS.filter((s) => s.id !== STREETS[2].id), renamed];
+  const plan = planPlaces(places(STREETS), places(next), members(next));
+  return { renamed, next, plan };
+};
 
 test("unchanged places: no plan, nothing to review", () => {
   const plan = planPlaces(places(STREETS), places(STREETS), members(STREETS));
@@ -58,9 +65,7 @@ test("unchanged places: no plan, nothing to review", () => {
 });
 
 test("a rename: the gone street retired, replaced by the one new street of its name", () => {
-  const renamed = street("19999", "Testowa 3");
-  const next = [...STREETS.filter((s) => s.id !== STREETS[2].id), renamed];
-  const plan = planPlaces(places(STREETS), places(next), members(next));
+  const { renamed, plan } = renamePlan();
   assert.deepEqual(plan.retired, [
     {
       id: STREETS[2].id,
@@ -181,9 +186,7 @@ test("a retired place listed again is restored; one retired stays out of the pla
 });
 
 test("the review: only the merged file of this exact plan, its replacements current places", () => {
-  const renamed = street("19999", "Testowa 3");
-  const next = [...STREETS.filter((s) => s.id !== STREETS[2].id), renamed];
-  const plan = planPlaces(places(STREETS), places(next), members(next));
+  const { renamed, next, plan } = renamePlan();
   const yaml = placeReviewYaml(plan, "2026-11-13");
 
   const ok = readPlaceReview(yaml, plan, places(next));
